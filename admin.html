@@ -671,10 +671,8 @@
         return;
       }
       for (const product of flavourTargets) {
-        const targetKey = product.brand || product.id || product.name;
-        const targetLabel = product.brand
-          ? `${product.brand} · ${product.category || "Vape brand"}`
-          : `${product.name} · ${product.category || "بەرهەم"}`;
+        const targetKey = product.id || product.name;
+        const targetLabel = `${product.name} · ${product.brand || product.category || "بەرهەم"}`;
         const card = document.createElement("section");
         card.className = "brand-card";
 
@@ -684,14 +682,16 @@
 
         const list = document.createElement("ul");
         list.className = "flavour-list";
-        const flavoursForBrand = brandFlavours[targetKey] || [];
-        if (!flavoursForBrand.length) {
+        const flavoursForProduct = Object.prototype.hasOwnProperty.call(brandFlavours, targetKey)
+          ? brandFlavours[targetKey]
+          : brandFlavours[product.brand] || [];
+        if (!flavoursForProduct.length) {
           const empty = document.createElement("li");
           empty.className = "empty";
           empty.textContent = "هێشتا هیچ تامێک زیاد نەکراوە.";
           list.append(empty);
         }
-        flavoursForBrand.forEach((flavour, index) => {
+        flavoursForProduct.forEach((flavour, index) => {
           const item = document.createElement("li");
           item.className = "flavour-item";
           const name = document.createElement("span");
