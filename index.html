@@ -131,6 +131,7 @@
       font-size: clamp(40px, 6vw, 68px);
       line-height: .98;
       letter-spacing: -.055em;
+      white-space: pre-line;
     }
     .hero p {
       max-width: 510px;
@@ -224,6 +225,7 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
     }
+    .product-status { margin: 12px 0; color: var(--muted); font-size: 13px; }
     .card {
       min-width: 0;
       overflow: hidden;
@@ -312,7 +314,7 @@
       background: var(--surface-soft);
     }
     .location-info h2 { margin: 0 0 12px; font-size: 28px; }
-    .location-info p { margin: 0 0 18px; color: var(--muted); line-height: 1.75; }
+    .location-info p { margin: 0 0 18px; color: var(--muted); line-height: 1.75; white-space: pre-line; }
     .directions { color: var(--violet); font-weight: 900; text-decoration: none; }
     .map {
       width: 100%;
@@ -329,6 +331,8 @@
     }
     footer .brand { color: #fff; }
     footer p { margin: 8px 0 0; color: #b9bcc8; font-size: 12px; }
+    .footer-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; }
+    .footer-contact a { color: #d3ef75; font-size: 12px; }
 
     .modal {
       position: fixed;
@@ -540,7 +544,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar">A welcoming local shop for adults · <strong>18+ only</strong></div>
+  <div class="topbar"><span id="topbarMessage">A welcoming local shop for adults</span> · <strong>18+ only</strong></div>
   <header>
     <nav class="nav wrap" aria-label="Main navigation">
       <a class="brand" href="#">AVA<span>.</span></a>
@@ -557,22 +561,23 @@
   <main class="wrap">
     <section class="hero">
       <div>
-        <span class="eyebrow">AVA · MORNINGSIDE, EDINBURGH</span>
-        <h1>Your favourites.<br>All in one place.</h1>
-        <p>Explore a considered range of vape products, e-liquids and nicotine pouches from the brands you know.</p>
-        <a class="primary-button" href="#products">Explore the range <span aria-hidden="true">→</span></a>
+        <span class="eyebrow" id="heroEyebrow">AVA · MORNINGSIDE, EDINBURGH</span>
+        <h1 id="heroTitle">Your favourites.
+All in one place.</h1>
+        <p id="heroDescription">Explore a considered range of vape products, e-liquids and nicotine pouches from the brands you know.</p>
+        <a class="primary-button" id="heroButton" href="#products"><span id="heroButtonLabel">Explore the range</span> <span aria-hidden="true">→</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orb"></div>
-        <img class="hero-image" src="image/hayati.jpg" alt="">
+        <img class="hero-image" id="heroImage" src="image/hayati6k.webp" alt="">
       </div>
     </section>
 
     <section id="products">
       <div class="section-heading">
         <div>
-          <h2>Find your AVA</h2>
-          <p>Browse by product type or discover your favourite brand.</p>
+          <h2 id="shopHeading">Find your AVA</h2>
+          <p id="shopDescription">Browse by product type or discover your favourite brand.</p>
         </div>
         <input class="search" id="search" type="search" placeholder="Search products..." aria-label="Search products">
       </div>
@@ -581,30 +586,37 @@
       <div class="filters" id="categories" aria-label="Product categories"></div>
       <p class="filter-label" id="brandLabel">Shop by brand</p>
       <div class="filters" id="brands" aria-label="Filter by brand"></div>
+      <p class="product-status" id="productStatus" role="status" aria-live="polite" hidden></p>
       <div class="products" id="productGrid" aria-live="polite"></div>
     </section>
 
     <section class="perks" aria-label="Shop benefits">
       <div class="perk"><span class="perk-icon">18+</span><strong>Age restricted</strong></div>
-      <div class="perk"><span class="perk-icon">AVA</span><strong>Local Edinburgh shop</strong></div>
-      <div class="perk"><span class="perk-icon">♥</span><strong>Friendly in-store help</strong></div>
+      <div class="perk"><span class="perk-icon">AVA</span><strong id="localPerk">Local Edinburgh shop</strong></div>
+      <div class="perk"><span class="perk-icon">♥</span><strong id="servicePerk">Friendly in-store help</strong></div>
     </section>
-    <p class="legal-note">Vaping and nicotine products are for adults aged 18 and over only. Product range and availability may change; please ask in store for current details. Products are subject to current UK regulations. Use nicotine products responsibly and in accordance with local laws.</p>
+    <p class="legal-note" id="legalNotice">Vaping and nicotine products are for adults aged 18 and over only. Product range and availability may change; please ask in store for current details. Products are subject to current UK regulations. Use nicotine products responsibly and in accordance with local laws.</p>
 
     <section class="location" id="location" aria-labelledby="locationTitle">
       <div class="location-info">
-        <span class="eyebrow">COME SAY HELLO</span>
+        <span class="eyebrow" id="locationEyebrow">COME SAY HELLO</span>
         <h2 id="locationTitle">Visit AVA Vape</h2>
-        <p>406 Morningside Road<br>Edinburgh EH10 5HY<br>United Kingdom</p>
-        <a class="directions" href="https://www.google.com/maps/dir/?api=1&destination=406%20Morningside%20Rd%2C%20Edinburgh%20EH10%205HY" target="_blank" rel="noopener noreferrer">Get directions →</a>
+        <p id="shopAddress">406 Morningside Road
+Edinburgh EH10 5HY
+United Kingdom</p>
+        <a class="directions" id="directionsLink" href="https://www.google.com/maps/dir/?api=1&destination=406%20Morningside%20Rd%2C%20Edinburgh%20EH10%205HY" target="_blank" rel="noopener noreferrer"><span id="directionsLabel">Get directions</span> →</a>
       </div>
-      <iframe class="map" title="Map showing AVA Vape, 406 Morningside Road" src="https://www.google.com/maps?q=406%20Morningside%20Rd%2C%20Edinburgh%20EH10%205HY&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <iframe class="map" id="storeMap" title="Map showing the shop location" src="https://www.google.com/maps?q=406%20Morningside%20Rd%2C%20Edinburgh%20EH10%205HY&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </section>
   </main>
 
   <footer id="contact">
     <a class="brand" href="#">AVA<span>.</span></a>
-    <p>406 Morningside Road, Edinburgh EH10 5HY</p>
+    <p id="footerNote">406 Morningside Road, Edinburgh EH10 5HY</p>
+    <div class="footer-contact">
+      <a id="contactPhoneLink" hidden></a>
+      <a id="contactEmailLink" hidden></a>
+    </div>
   </footer>
 
   <div class="modal" id="productModal" hidden>
@@ -629,7 +641,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
-    const brandNames = ["Hayati", "PIXL", "Higo", "IVG", "Elf Bar", "Crystal"];
     let flavours = {
       Hayati: ["Blue Razz Cherry", "Blue Razz Lemonade", "Blueberry Raspberry", "Blueberry Sour Raspberry", "Cherry Ice", "Double Apple", "Grape Berry", "Grape Mint", "Lemon & Lime", "Mr Blue", "Peach Ice", "Pink Lemonade", "Strawberry Ice", "Strawberry Kiwi", "Summer Dream", "Tropical Punch", "Watermelon Ice"],
       PIXL: ["Blue Razz Cherry", "Blue Razz Lemonade", "Blueberry Sour Raspberry", "Cherry Ice", "Fizzy Cherry", "Grape Ice", "Lemon Lime", "Mr Blue", "Peach Ice", "Pink Lemonade", "Strawberry Kiwi", "Triple Mango", "Watermelon Ice"],
@@ -656,41 +667,75 @@
       }
     }
 
-    const products = [
-      ...brandNames.map((brand, index) => ({
-        name: brand,
-        brand,
-        category: "Vape brands",
-        description: "Ask in store about current products and availability.",
-        ...(brand === "Hayati"
-          ? { image: "image/hayati.jpg" }
-          : brand === "PIXL"
-            ? { image: "image/pixl.jpg" }
-            : brand === "Higo"               ? { image: "image/higo.jpg" }               : brand === "IVG" ? { image: "image/ivg.jpg" } : { emoji: brand }),
-        bg: index % 2 ? "#e8edf0" : "#eeeaf3"
-      })),
-      { name: "E-liquids", category: "E-liquids", description: "Explore available flavours and strengths in store.", emoji: "◌", bg: "#e8edf0" },
-      { name: "Nicotine pouches", category: "Nicotine pouches", description: "Ask in store about available options.", emoji: "◉", bg: "#efede8" }
+    const fallbackProducts = [
+      { name: "Hayati", brand: "Hayati", category: "Vape brands", description: "Ask in store about current products and availability.", price_label: "Ask in store", image_url: "image/hayati.jpg", sort_order: 10 },
+      { name: "PIXL", brand: "PIXL", category: "Vape brands", description: "Ask in store about current products and availability.", price_label: "Ask in store", image_url: "image/pixl.jpg", sort_order: 20 },
+      { name: "Higo", brand: "Higo", category: "Vape brands", description: "Ask in store about current products and availability.", price_label: "Ask in store", image_url: "image/higo.jpg", sort_order: 30 },
+      { name: "IVG", brand: "IVG", category: "Vape brands", description: "Ask in store about current products and availability.", price_label: "Ask in store", image_url: "image/ivg.jpg", sort_order: 40 },
+      { name: "Elf Bar", brand: "Elf Bar", category: "Vape brands", description: "Ask in store about current products and availability.", price_label: "Ask in store", sort_order: 50 },
+      { name: "Crystal", brand: "Crystal", category: "Vape brands", description: "Ask in store about current products and availability.", price_label: "Ask in store", sort_order: 60 },
+      { name: "E-liquids", category: "E-liquids", description: "Explore available flavours and strengths in store.", price_label: "Ask in store", sort_order: 70 },
+      { name: "Nicotine pouches", category: "Nicotine pouches", description: "Ask in store about available options.", price_label: "Ask in store", sort_order: 80 }
     ];
-
-    const categories = ["All", "Vape brands", "E-liquids", "Nicotine pouches"];
+    let products = fallbackProducts;
+    let siteContent = {
+      topbar_message: "A welcoming local shop for adults",
+      hero_eyebrow: "AVA · MORNINGSIDE, EDINBURGH",
+      hero_title: "Your favourites.\nAll in one place.",
+      hero_description: "Explore a considered range of vape products, e-liquids and nicotine pouches from the brands you know.",
+      hero_button_label: "Explore the range",
+      shop_heading: "Find your AVA",
+      shop_description: "Browse by product type or discover your favourite brand.",
+      local_perk: "Local Edinburgh shop",
+      service_perk: "Friendly in-store help",
+      legal_notice: "Vaping and nicotine products are for adults aged 18 and over only. Product range and availability may change; please ask in store for current details. Products are subject to current UK regulations. Use nicotine products responsibly and in accordance with local laws.",
+      location_eyebrow: "COME SAY HELLO",
+      location_title: "Visit AVA Vape",
+      shop_address: "406 Morningside Road\nEdinburgh EH10 5HY\nUnited Kingdom",
+      map_query: "406 Morningside Road, Edinburgh EH10 5HY",
+      directions_label: "Get directions",
+      contact_phone: "",
+      contact_email: "",
+      footer_note: "406 Morningside Road, Edinburgh EH10 5HY",
+      hero_image_url: "image/hayati6k.webp"
+    };
     let activeCategory = "All";
     let activeBrand = "All brands";
     const grid = document.getElementById("productGrid");
     const categoryEl = document.getElementById("categories");
     const brandEl = document.getElementById("brands");
+    const brandLabel = document.getElementById("brandLabel");
     const search = document.getElementById("search");
     const modal = document.getElementById("productModal");
     const modalTitle = document.getElementById("modalTitle");
     const modalContent = document.getElementById("modalContent");
+    const productStatus = document.getElementById("productStatus");
 
     function renderFilters() {
-      categoryEl.innerHTML = categories.map(category =>
-        `<button class="filter${category === activeCategory ? " active" : ""}" type="button" data-category="${category}">${category}</button>`
-      ).join("");
-      brandEl.innerHTML = ["All brands", ...brandNames].map(brand =>
-        `<button class="filter${brand === activeBrand ? " active" : ""}" type="button" data-brand="${brand}">${brand}</button>`
-      ).join("");
+      const categories = [...new Set(products.map(product => product.category).filter(Boolean))].sort();
+      const brandNames = [...new Set(products.map(product => product.brand).filter(Boolean))].sort();
+      if (activeCategory !== "All" && !categories.includes(activeCategory)) activeCategory = "All";
+      if (activeBrand !== "All brands" && !brandNames.includes(activeBrand)) activeBrand = "All brands";
+      categoryEl.replaceChildren();
+      for (const category of ["All", ...categories]) {
+        const button = document.createElement("button");
+        button.className = `filter${category === activeCategory ? " active" : ""}`;
+        button.type = "button";
+        button.dataset.category = category;
+        button.textContent = category;
+        categoryEl.append(button);
+      }
+      brandEl.replaceChildren();
+      brandLabel.hidden = brandNames.length === 0;
+      brandEl.hidden = brandNames.length === 0;
+      for (const brand of ["All brands", ...brandNames]) {
+        const button = document.createElement("button");
+        button.className = `filter${brand === activeBrand ? " active" : ""}`;
+        button.type = "button";
+        button.dataset.brand = brand;
+        button.textContent = brand;
+        brandEl.append(button);
+      }
     }
 
     function renderProducts() {
@@ -698,23 +743,157 @@
       const shown = products.filter(product =>
         (activeCategory === "All" || product.category === activeCategory) &&
         (activeBrand === "All brands" || product.brand === activeBrand) &&
-        `${product.name} ${product.description} ${product.brand || ""}`.toLowerCase().includes(query)
+        `${product.name} ${product.description} ${product.brand || ""} ${product.price_label || ""}`.toLowerCase().includes(query)
       );
-      grid.innerHTML = shown.length ? shown.map(product => `
-        <article class="card">
-          <div class="card-art" style="--card-bg:${product.bg}" data-brand="${product.brand || ""}" data-category="${product.category}" role="button" tabindex="0" aria-label="View ${product.name}">
-            ${product.image ? `<img src="${product.image}" alt="${product.name}" loading="lazy">` : `<span class="card-emoji${product.brand ? " card-brand" : ""}">${product.emoji}</span>`}
-          </div>
-          <div class="card-body">
-            <h3>${product.name}</h3>
-            <p>${product.description}</p>
-            <div class="card-footer">
-              <span class="price">Ask in store</span>
-              ${product.brand ? `<button class="view-button" type="button" data-view-brand="${product.brand}">View flavours</button>` : `<button class="view-button" type="button" data-view-product="${product.name}">Details</button>`}
-            </div>
-          </div>
-        </article>
-      `).join("") : '<p class="empty">No products found. Try another search.</p>';
+      grid.replaceChildren();
+      if (!shown.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No products found. Try another search.";
+        grid.append(empty);
+        return;
+      }
+      shown.forEach((product, index) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const art = document.createElement("div");
+        art.className = "card-art";
+        art.style.setProperty("--card-bg", index % 2 ? "#e8edf0" : "#eeeaf3");
+        art.dataset.productId = product.id || "";
+        art.dataset.brand = product.brand || "";
+        art.dataset.category = product.category || "";
+        art.setAttribute("role", "button");
+        art.tabIndex = 0;
+        art.setAttribute("aria-label", `View ${product.name}`);
+        if (product.image_url) {
+          const image = document.createElement("img");
+          image.src = product.image_url;
+          image.alt = product.name;
+          image.loading = "lazy";
+          art.append(image);
+        } else {
+          const label = document.createElement("span");
+          label.className = `card-emoji${product.brand ? " card-brand" : ""}`;
+          label.textContent = product.emoji || product.name;
+          art.append(label);
+        }
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        const heading = document.createElement("h3");
+        heading.textContent = product.name;
+        const description = document.createElement("p");
+        description.textContent = product.description || "";
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+        const price = document.createElement("span");
+        price.className = "price";
+        price.textContent = product.price_label || "Ask in store";
+        const button = document.createElement("button");
+        button.className = "view-button";
+        button.type = "button";
+        if (product.brand) {
+          button.dataset.viewBrand = product.brand;
+          button.textContent = "View flavours";
+        } else {
+          button.dataset.viewProduct = product.id || product.name;
+          button.textContent = "Details";
+        }
+        footer.append(price, button);
+        body.append(heading, description, footer);
+        card.append(art, body);
+        grid.append(card);
+      });
+    }
+
+    function applySiteContent(content) {
+      const textFields = {
+        topbarMessage: content.topbar_message,
+        heroEyebrow: content.hero_eyebrow,
+        heroTitle: content.hero_title,
+        heroDescription: content.hero_description,
+        heroButtonLabel: content.hero_button_label,
+        shopHeading: content.shop_heading,
+        shopDescription: content.shop_description,
+        localPerk: content.local_perk,
+        servicePerk: content.service_perk,
+        legalNotice: content.legal_notice,
+        locationEyebrow: content.location_eyebrow,
+        locationTitle: content.location_title,
+        shopAddress: content.shop_address,
+        directionsLabel: content.directions_label,
+        footerNote: content.footer_note
+      };
+      for (const [id, value] of Object.entries(textFields)) {
+        const element = document.getElementById(id);
+        if (element && typeof value === "string") element.textContent = value;
+      }
+      if (content.hero_image_url) document.getElementById("heroImage").src = content.hero_image_url;
+      const mapQuery = String(content.map_query || "").trim();
+      if (mapQuery) {
+        const encodedQuery = encodeURIComponent(mapQuery);
+        document.getElementById("directionsLink").href = `https://www.google.com/maps/dir/?api=1&destination=${encodedQuery}`;
+        const map = document.getElementById("storeMap");
+        map.src = `https://www.google.com/maps?q=${encodedQuery}&output=embed`;
+        map.title = `Map showing ${mapQuery}`;
+      }
+      const phoneLink = document.getElementById("contactPhoneLink");
+      const phone = String(content.contact_phone || "").trim();
+      phoneLink.hidden = !phone;
+      if (phone) {
+        phoneLink.textContent = phone;
+        phoneLink.href = `tel:${phone.replace(/[^\d+(). -]/g, "")}`;
+      }
+      const emailLink = document.getElementById("contactEmailLink");
+      const email = String(content.contact_email || "").trim();
+      emailLink.hidden = !email;
+      if (email) {
+        emailLink.textContent = email;
+        emailLink.href = `mailto:${encodeURIComponent(email)}`;
+      }
+    }
+
+    async function loadStorefrontFromCloud() {
+      if (!flavourSupabase) {
+        productStatus.hidden = false;
+        productStatus.textContent = "Live products could not be connected; showing the saved catalogue.";
+        return;
+      }
+      const failures = [];
+      try {
+        const { data, error } = await flavourSupabase
+          .from("site_products")
+          .select("id, name, brand, category, description, price_label, image_url, sort_order")
+          .eq("is_active", true)
+          .order("sort_order")
+          .order("name");
+        if (error) throw error;
+        if (Array.isArray(data)) products = data;
+      } catch (error) {
+        console.error("Could not load live products.", error);
+        failures.push("products");
+      }
+      try {
+        const { data, error } = await flavourSupabase
+          .from("site_content")
+          .select("*")
+          .eq("id", "storefront")
+          .maybeSingle();
+        if (error) throw error;
+        if (data) {
+          siteContent = { ...siteContent, ...data };
+          applySiteContent(siteContent);
+        }
+      } catch (error) {
+        console.error("Could not load storefront content.", error);
+        failures.push("website content");
+      }
+      productStatus.hidden = failures.length === 0;
+      productStatus.textContent = failures.length
+        ? `Some live ${failures.join(" and ")} could not be loaded; showing saved defaults where available.`
+        : "";
+      renderFilters();
+      renderProducts();
     }
 
     categoryEl.addEventListener("click", event => {
@@ -761,13 +940,18 @@
     }
 
     function openProductModal(productName) {
-      const product = products.find(item => item.name === productName);
+      const product = products.find(item => item.id === productName || item.name === productName);
       if (!product) return;
       modalTitle.textContent = product.name;
-      modalContent.innerHTML = `
-        <p>${product.description}</p>
-        <p class="legal-note" style="margin:16px 0 0;text-align:left">Ask in store for current stock and product details.</p>
-      `;
+      modalContent.replaceChildren();
+      const description = document.createElement("p");
+      description.textContent = product.description || "";
+      const price = document.createElement("p");
+      price.className = "legal-note";
+      price.style.margin = "16px 0 0";
+      price.style.textAlign = "left";
+      price.textContent = product.price_label || "Ask in store";
+      modalContent.append(description, price);
       modal.hidden = false;
     }
 
@@ -783,7 +967,11 @@
         return;
       }
       const art = event.target.closest(".card-art");
-      if (art && art.dataset.brand) openBrandModal(art.dataset.brand);
+      if (art) {
+        const product = products.find(item => item.id === art.dataset.productId);
+        if (product?.brand) openBrandModal(product.brand);
+        else if (product) openProductModal(product.id || product.name);
+      }
     });
     grid.addEventListener("keydown", event => {
       if ((event.key === "Enter" || event.key === " ") && event.target.matches(".card-art")) {
@@ -825,6 +1013,7 @@
 
     renderFilters();
     renderProducts();
+    loadStorefrontFromCloud();
   </script>
 </body>
 </html>

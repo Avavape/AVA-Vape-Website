@@ -28,7 +28,7 @@
     }
     button, input { font: inherit; }
     button { cursor: pointer; }
-    .wrap { width: min(760px, calc(100% - 32px)); margin: 0 auto; }
+    .wrap { width: min(1040px, calc(100% - 32px)); margin: 0 auto; }
     header {
       padding: 18px 0;
       border-bottom: 1px solid var(--line);
@@ -49,7 +49,7 @@
     }
     .login-panel { max-width: 460px; margin: 32px auto; }
     label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 800; }
-    input {
+    input, select, textarea {
       width: 100%;
       min-height: 46px;
       padding: 10px 12px;
@@ -58,7 +58,8 @@
       color: var(--ink);
       background: var(--surface);
     }
-    input:focus { outline: 3px solid rgba(49, 93, 80, .16); border-color: var(--green); }
+    textarea { min-height: 96px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 3px solid rgba(49, 93, 80, .16); border-color: var(--green); }
     .button {
       min-height: 44px;
       padding: 10px 15px;
@@ -101,6 +102,22 @@
     .add-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .add-form input { min-width: 0; }
     .empty { color: var(--muted); font-size: 14px; }
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+    .admin-tab { border: 1px solid var(--line); background: var(--surface); }
+    .admin-tab[aria-selected="true"] { border-color: var(--green); background: var(--soft); }
+    .manager-section { margin-top: 18px; }
+    .manager-section > .panel { margin-bottom: 16px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .field-wide { grid-column: 1 / -1; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .image-preview { display: block; width: min(220px, 100%); max-height: 180px; margin-top: 10px; object-fit: cover; border-radius: 12px; }
+    .products-list { display: grid; gap: 10px; margin-top: 18px; }
+    .product-row { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .product-row img { width: 76px; height: 76px; object-fit: cover; border-radius: 9px; background: var(--soft); }
+    .product-row h3 { margin: 0 0 5px; font-size: 16px; }
+    .product-row p { margin: 3px 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .product-actions { display: flex; gap: 6px; }
+    .content-note { color: var(--muted); font-size: 13px; line-height: 1.6; }
     [hidden] { display: none !important; }
     @media (max-width: 520px) {
       .wrap { width: calc(100% - 24px); }
@@ -111,6 +128,11 @@
       .button-secondary { padding-inline: 11px; }
       .add-form { grid-template-columns: 1fr; }
       .add-form .button { width: 100%; }
+      .field-grid { grid-template-columns: 1fr; }
+      .field-wide { grid-column: auto; }
+      .product-row { grid-template-columns: 60px 1fr; gap: 10px; }
+      .product-row img { width: 60px; height: 60px; }
+      .product-actions { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -157,20 +179,171 @@
     <section id="managerPanel" hidden>
       <div class="manager-heading">
         <div>
-          <h1>تامەکان</h1>
-          <p class="intro">تامێک زیاد بکە، یان بە دوگمەی سڕینەوە لایببە. گۆڕانکارییەکان دەستبەجێ پاشەکەوت دەبن.</p>
+          <h1>بەڕێوەبردنی ماڵپەڕ</h1>
+          <p class="intro">بەرهەم، تام، وێنە و زانیارییەکانی ماڵپەڕ لێرەوە بگۆڕە.</p>
         </div>
         <span id="adminEmail"></span>
       </div>
       <p class="status" id="managerStatus" role="status" aria-live="polite"></p>
-      <div class="brand-list" id="brandList"></div>
+      <nav class="admin-tabs" aria-label="بەشەکانی بەڕێوەبردن">
+        <button class="button admin-tab" type="button" data-manager-view="productsPanel" aria-selected="true">بەرهەمەکان</button>
+        <button class="button admin-tab" type="button" data-manager-view="flavoursPanel" aria-selected="false">تامەکان</button>
+        <button class="button admin-tab" type="button" data-manager-view="contentPanel" aria-selected="false">ناوەڕۆکی ماڵپەڕ</button>
+      </nav>
+
+      <section class="manager-section" id="productsPanel">
+        <div class="panel">
+          <h2 id="productFormHeading">زیادکردنی بەرهەمی نوێ</h2>
+          <form id="productForm">
+            <input id="productId" name="id" type="hidden">
+            <div class="field-grid">
+              <div>
+                <label for="productName">ناوی بەرهەم</label>
+                <input id="productName" name="name" maxlength="100" required>
+              </div>
+              <div>
+                <label for="productCategory">جۆری بەرهەم</label>
+                <input id="productCategory" name="category" list="productCategories" maxlength="60" required>
+                <datalist id="productCategories">
+                  <option value="Vape brands"></option>
+                  <option value="E-liquids"></option>
+                  <option value="Nicotine pouches"></option>
+                </datalist>
+              </div>
+              <div>
+                <label for="productBrand">براند (ئەگەر هەیە)</label>
+                <input id="productBrand" name="brand" maxlength="80">
+              </div>
+              <div>
+                <label for="productPrice">نرخ یان زانیاریی نرخ</label>
+                <input id="productPrice" name="price_label" maxlength="80" value="Ask in store">
+              </div>
+              <div class="field-wide">
+                <label for="productDescription">وەسفی بەرهەم</label>
+                <textarea id="productDescription" name="description" maxlength="500"></textarea>
+              </div>
+              <div class="field-wide">
+                <label for="productImage">وێنەی بەرهەم (JPG, PNG یان WebP؛ تا ٥ MB)</label>
+                <input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+                <img class="image-preview" id="productImagePreview" alt="پێشبینی وێنەی بەرهەم" hidden>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="button" id="saveProductButton" type="submit">پاشەکەوتکردنی بەرهەم</button>
+              <button class="button button-secondary" id="cancelProductEdit" type="button" hidden>هەڵوەشاندنەوە</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>لیستی بەرهەمەکان</h2>
+          <div class="products-list" id="productsList"></div>
+        </div>
+      </section>
+
+      <section class="manager-section" id="flavoursPanel" hidden>
+        <div class="panel">
+          <h2>بەڕێوەبردنی تامەکان</h2>
+          <p class="content-note">براندەکان لە بەرهەمەکانی جۆری “Vape brands” دروست دەبن. سەرەتا براندێک وەک بەرهەم زیاد بکە، پاشان تامەکانی زیاد بکە.</p>
+          <div class="brand-list" id="brandList"></div>
+        </div>
+      </section>
+
+      <section class="manager-section" id="contentPanel" hidden>
+        <div class="panel">
+          <h2>دەقی ماڵپەڕ و زانیاری دوکان</h2>
+          <p class="content-note">ئەم خانانە ناوەڕۆکی ماڵپەڕ دەگۆڕن؛ پەیامی تەمەنی ١٨+ و پشکنینی تەمەن بەهۆی یاسا هەمیشە چالاک دەمێننەوە.</p>
+          <form id="contentForm">
+            <div class="field-grid">
+              <div class="field-wide">
+                <label for="topbarMessage">پەیامی سەرەوە</label>
+                <input id="topbarMessage" name="topbar_message" maxlength="120" required>
+              </div>
+              <div>
+                <label for="heroEyebrow">دەقی بچوکی سەرەوە</label>
+                <input id="heroEyebrow" name="hero_eyebrow" maxlength="100" required>
+              </div>
+              <div>
+                <label for="heroButtonLabel">دەقی دوگمەی سەرەکی</label>
+                <input id="heroButtonLabel" name="hero_button_label" maxlength="80" required>
+              </div>
+              <div class="field-wide">
+                <label for="heroTitle">ناونیشانی سەرەکی (هەر دێڕێک بە دێڕێک بنووسە)</label>
+                <textarea id="heroTitle" name="hero_title" rows="2" maxlength="180" required></textarea>
+              </div>
+              <div class="field-wide">
+                <label for="heroDescription">وەسفی سەرەکی</label>
+                <textarea id="heroDescription" name="hero_description" maxlength="500" required></textarea>
+              </div>
+              <div>
+                <label for="shopHeading">ناونیشانی بەشی بەرهەم</label>
+                <input id="shopHeading" name="shop_heading" maxlength="100" required>
+              </div>
+              <div>
+                <label for="shopDescription">وەسفی بەشی بەرهەم</label>
+                <input id="shopDescription" name="shop_description" maxlength="240" required>
+              </div>
+              <div>
+                <label for="localPerk">پەیامی دوکان</label>
+                <input id="localPerk" name="local_perk" maxlength="100" required>
+              </div>
+              <div>
+                <label for="servicePerk">پەیامی خزمەتگوزاری</label>
+                <input id="servicePerk" name="service_perk" maxlength="100" required>
+              </div>
+              <div>
+                <label for="locationEyebrow">دەقی بچوکی ناونیشان</label>
+                <input id="locationEyebrow" name="location_eyebrow" maxlength="100" required>
+              </div>
+              <div>
+                <label for="locationTitle">ناونیشانی بەشی دوکان</label>
+                <input id="locationTitle" name="location_title" maxlength="100" required>
+              </div>
+              <div class="field-wide">
+                <label for="shopAddress">ناونیشانی دوکان (هەر دێڕێک جیاواز)</label>
+                <textarea id="shopAddress" name="shop_address" rows="3" maxlength="300" required></textarea>
+              </div>
+              <div class="field-wide">
+                <label for="mapQuery">گەڕان بۆ شوێنی نەخشە</label>
+                <input id="mapQuery" name="map_query" maxlength="200" required>
+              </div>
+              <div>
+                <label for="directionsLabel">دەقی لینکی ئاراستە</label>
+                <input id="directionsLabel" name="directions_label" maxlength="80" required>
+              </div>
+              <div>
+                <label for="contactPhone">ژمارەی تەلەفۆن (ئارەزوومەندانە)</label>
+                <input id="contactPhone" name="contact_phone" type="tel" maxlength="40">
+              </div>
+              <div>
+                <label for="contactEmail">ئیمەیڵی پەیوەندی (ئارەزوومەندانە)</label>
+                <input id="contactEmail" name="contact_email" type="email" maxlength="160">
+              </div>
+              <div>
+                <label for="footerNote">دەقی خوارەوەی ماڵپەڕ</label>
+                <input id="footerNote" name="footer_note" maxlength="240" required>
+              </div>
+              <div class="field-wide">
+                <label for="legalNotice">ئاگاداریی یاسایی (ئاگاداری ١٨+ لێی مەسڕەوە)</label>
+                <textarea id="legalNotice" name="legal_notice" rows="3" maxlength="800" required></textarea>
+              </div>
+              <div class="field-wide">
+                <label for="heroImage">وێنەی سەرەکی (JPG, PNG یان WebP؛ تا ٥ MB)</label>
+                <input id="heroImage" name="hero_image" type="file" accept="image/jpeg,image/png,image/webp">
+                <img class="image-preview" id="heroImagePreview" alt="پێشبینی وێنەی سەرەکی" hidden>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="button" id="saveContentButton" type="submit">پاشەکەوتکردنی ناوەڕۆک</button>
+            </div>
+          </form>
+        </div>
+      </section>
     </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
-    const brands = ["Hayati", "PIXL", "Higo", "IVG", "Elf Bar", "Crystal"];
     const supabaseClient = window.supabase && window.AVA_SUPABASE_URL && window.AVA_SUPABASE_ANON_KEY
       ? window.supabase.createClient(window.AVA_SUPABASE_URL, window.AVA_SUPABASE_ANON_KEY)
       : null;
@@ -185,8 +358,24 @@
     const passwordResetPanel = document.getElementById("passwordResetPanel");
     const passwordResetForm = document.getElementById("passwordResetForm");
     const resetStatus = document.getElementById("resetStatus");
+    const productsList = document.getElementById("productsList");
+    const productForm = document.getElementById("productForm");
+    const productFormHeading = document.getElementById("productFormHeading");
+    const contentForm = document.getElementById("contentForm");
+    const productImageInput = document.getElementById("productImage");
+    const productImagePreview = document.getElementById("productImagePreview");
+    const heroImageInput = document.getElementById("heroImage");
+    const heroImagePreview = document.getElementById("heroImagePreview");
     let brandFlavours = {};
+    let products = [];
+    let siteContent = null;
     let passwordRecoveryMode = false;
+    const imageMimeTypes = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp"
+    };
+    const imageMaxBytes = 5 * 1024 * 1024;
 
     function setStatus(element, message, isError) {
       element.textContent = message;
@@ -200,7 +389,7 @@
       managerPanel.hidden = false;
       signOutButton.hidden = false;
       document.getElementById("adminEmail").textContent = session.user.email;
-      loadBrandFlavours();
+      loadAdminData();
     }
 
     function showPasswordReset() {
@@ -210,28 +399,215 @@
       passwordResetPanel.hidden = false;
     }
 
-    async function loadBrandFlavours() {
-      setStatus(managerStatus, "تامەکان بار دەکرێن...", false);
-      try {
-        const { data, error } = await supabaseClient
-          .from("brand_flavours")
-          .select("brand, flavours")
-          .order("brand");
-        if (error) throw error;
-        brandFlavours = Object.fromEntries(brands.map(brand => [brand, []]));
-        for (const row of data) {
-          if (brands.includes(row.brand) && Array.isArray(row.flavours)) brandFlavours[row.brand] = row.flavours;
+    async function loadAdminData() {
+      setStatus(managerStatus, "داتاکانی ماڵپەڕ بار دەکرێن...", false);
+      const failures = [];
+      for (const [label, load] of [
+        ["بەرهەمەکان", loadProducts],
+        ["تامەکان", loadBrandFlavours],
+        ["ناوەڕۆکی ماڵپەڕ", loadSiteContent]
+      ]) {
+        try {
+          await load();
+        } catch (error) {
+          console.error(`Could not load ${label}.`, error);
+          failures.push(`${label}: ${error.message}`);
         }
-        renderBrandFlavours();
-        setStatus(managerStatus, "تامەکان بارکران.", false);
-      } catch (error) {
-        console.error("Could not load brand flavours.", error);
-        setStatus(managerStatus, `تامەکان بار نەبوون: ${error.message}`, true);
       }
+      setStatus(
+        managerStatus,
+        failures.length ? `هەندێک داتا بار نەبوو: ${failures.join(" | ")}` : "هەموو داتاکان بارکران.",
+        failures.length > 0
+      );
+    }
+
+    async function loadProducts() {
+      const { data, error } = await supabaseClient
+        .from("site_products")
+        .select("id, name, brand, category, description, price_label, image_url, image_path, sort_order, is_active")
+        .order("sort_order")
+        .order("name");
+      if (error) throw error;
+      products = data || [];
+      renderProductsList();
+      renderBrandFlavours();
+    }
+
+    async function loadBrandFlavours() {
+      const { data, error } = await supabaseClient
+        .from("brand_flavours")
+        .select("brand, flavours")
+        .order("brand");
+      if (error) throw error;
+      brandFlavours = Object.fromEntries(
+        (data || []).map(row => [row.brand, Array.isArray(row.flavours) ? row.flavours : []])
+      );
+      renderBrandFlavours();
+    }
+
+    async function loadSiteContent() {
+      const { data, error } = await supabaseClient
+        .from("site_content")
+        .select("*")
+        .eq("id", "storefront")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Storefront content has not been set up yet.");
+      siteContent = data;
+      for (const [key, value] of Object.entries(data)) {
+        const field = contentForm.elements.namedItem(key);
+        if (field && typeof value === "string") field.value = value;
+      }
+      if (data.hero_image_url) {
+        heroImagePreview.src = data.hero_image_url;
+        heroImagePreview.hidden = false;
+      }
+    }
+
+    function renderProductsList() {
+      productsList.replaceChildren();
+      if (!products.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "هێشتا هیچ بەرهەمێک نییە.";
+        productsList.append(empty);
+        return;
+      }
+
+      for (const product of products) {
+        const row = document.createElement("article");
+        row.className = "product-row";
+        if (product.image_url) {
+          const image = document.createElement("img");
+          image.src = product.image_url;
+          image.alt = product.name;
+          row.append(image);
+        } else {
+          const placeholder = document.createElement("div");
+          placeholder.className = "empty";
+          placeholder.textContent = "وێنە نییە";
+          row.append(placeholder);
+        }
+
+        const details = document.createElement("div");
+        const heading = document.createElement("h3");
+        heading.textContent = product.name;
+        const category = document.createElement("p");
+        category.textContent = product.category;
+        const description = document.createElement("p");
+        description.textContent = product.brand
+          ? `${product.brand} · ${product.price_label || "Ask in store"}`
+          : (product.price_label || "Ask in store");
+        const summary = document.createElement("p");
+        summary.textContent = product.description || "";
+        details.append(heading, category, description, summary);
+
+        const actions = document.createElement("div");
+        actions.className = "product-actions";
+        const edit = document.createElement("button");
+        edit.className = "button button-secondary";
+        edit.type = "button";
+        edit.textContent = "دەستکاری";
+        edit.dataset.editProduct = product.id;
+        const remove = document.createElement("button");
+        remove.className = "button button-danger";
+        remove.type = "button";
+        remove.textContent = "سڕینەوە";
+        remove.dataset.deleteProduct = product.id;
+        actions.append(edit, remove);
+        row.append(details, actions);
+        productsList.append(row);
+      }
+    }
+
+    function editProduct(product) {
+      productForm.elements.id.value = product.id;
+      productForm.elements.name.value = product.name;
+      productForm.elements.brand.value = product.brand || "";
+      productForm.elements.category.value = product.category;
+      productForm.elements.description.value = product.description || "";
+      productForm.elements.price_label.value = product.price_label || "Ask in store";
+      productImageInput.value = "";
+      productImagePreview.src = product.image_url || "";
+      productImagePreview.hidden = !product.image_url;
+      productFormHeading.textContent = `دەستکاری: ${product.name}`;
+      document.getElementById("saveProductButton").textContent = "پاشەکەوتکردنی گۆڕانکاری";
+      document.getElementById("cancelProductEdit").hidden = false;
+      productForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetProductForm() {
+      productForm.reset();
+      productForm.elements.id.value = "";
+      productForm.elements.price_label.value = "Ask in store";
+      productImagePreview.removeAttribute("src");
+      productImagePreview.hidden = true;
+      productFormHeading.textContent = "زیادکردنی بەرهەمی نوێ";
+      document.getElementById("saveProductButton").textContent = "پاشەکەوتکردنی بەرهەم";
+      document.getElementById("cancelProductEdit").hidden = true;
+    }
+
+    function validateImageFile(file) {
+      if (!file) return;
+      if (!imageMimeTypes[file.type]) {
+        throw new Error("تەنها وێنەی JPG، PNG یان WebP قبوڵە.");
+      }
+      if (file.size > imageMaxBytes) {
+        throw new Error("قەبارەی وێنە نابێت لە ٥ MB زیاتر بێت.");
+      }
+    }
+
+    async function uploadImage(file, folder) {
+      validateImageFile(file);
+      if (!crypto.randomUUID) throw new Error("ئەم وێبگەڕە پشتگیری بارکردنی وێنە ناکات.");
+      const path = `${folder}/${crypto.randomUUID()}.${imageMimeTypes[file.type]}`;
+      const { error } = await supabaseClient.storage
+        .from("product-images")
+        .upload(path, file, { cacheControl: "3600", contentType: file.type, upsert: false });
+      if (error) throw error;
+      const { data } = supabaseClient.storage.from("product-images").getPublicUrl(path);
+      if (!data?.publicUrl) throw new Error("لینکی گشتی وێنە دروست نەکرا.");
+      return { path, url: data.publicUrl };
+    }
+
+    async function removeStoredImage(path) {
+      if (!path) return;
+      const { error } = await supabaseClient.storage.from("product-images").remove([path]);
+      if (error) throw error;
+    }
+
+    function bindImagePreview(input, preview) {
+      let objectUrl = null;
+      input.addEventListener("change", () => {
+        const file = input.files[0];
+        if (!file) return;
+        try {
+          validateImageFile(file);
+        } catch (error) {
+          input.value = "";
+          setStatus(managerStatus, error.message, true);
+          return;
+        }
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        preview.src = objectUrl;
+        preview.hidden = false;
+      });
     }
 
     function renderBrandFlavours() {
       brandList.replaceChildren();
+      const brands = [...new Set([
+        ...products.map(product => product.brand).filter(Boolean),
+        ...Object.keys(brandFlavours)
+      ])].sort((left, right) => left.localeCompare(right));
+      if (!brands.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "سەرەتا براندێک لە بەشی بەرهەمەکان زیاد بکە.";
+        brandList.append(empty);
+        return;
+      }
       for (const brand of brands) {
         const card = document.createElement("section");
         card.className = "brand-card";
@@ -306,6 +682,180 @@
       setStatus(managerStatus, `تامەکانی ${brand} پاشەکەوت کران.`, false);
       return true;
     }
+
+    productForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const submit = document.getElementById("saveProductButton");
+      submit.disabled = true;
+      setStatus(managerStatus, "بەرهەم پاشەکەوت دەکرێت...", false);
+      let uploadedImage = null;
+      let productSaved = false;
+      try {
+        const formData = new FormData(productForm);
+        const name = String(formData.get("name") || "").trim();
+        const category = String(formData.get("category") || "").trim();
+        const enteredBrand = String(formData.get("brand") || "").trim();
+        if (!name || !category) throw new Error("ناو و جۆری بەرهەم پێویستن.");
+        const existing = products.find(product => product.id === formData.get("id"));
+        const id = existing ? existing.id : crypto.randomUUID();
+        const file = productImageInput.files[0];
+        if (file) uploadedImage = await uploadImage(file, `products/${id}`);
+        const brand = category.toLocaleLowerCase() === "vape brands"
+          ? (enteredBrand || name)
+          : (enteredBrand || null);
+        const product = {
+          id,
+          name,
+          brand,
+          category,
+          description: String(formData.get("description") || "").trim(),
+          price_label: String(formData.get("price_label") || "").trim() || "Ask in store",
+          image_url: uploadedImage?.url || existing?.image_url || null,
+          image_path: uploadedImage?.path || existing?.image_path || null,
+          sort_order: existing?.sort_order ?? (products.reduce((maximum, item) => Math.max(maximum, item.sort_order || 0), 0) + 10),
+          is_active: existing?.is_active ?? true,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await supabaseClient.from("site_products").upsert(product, { onConflict: "id" });
+        if (error) throw error;
+        productSaved = true;
+        products = [...products.filter(item => item.id !== id), product]
+          .sort((left, right) => left.sort_order - right.sort_order || left.name.localeCompare(right.name));
+        renderProductsList();
+        renderBrandFlavours();
+        resetProductForm();
+        let warning = "";
+        if (uploadedImage && existing?.image_path) {
+          try {
+            await removeStoredImage(existing.image_path);
+          } catch (error) {
+            console.error("Product saved, but the previous image could not be removed.", error);
+            warning = ` وێنەی کۆن نەسڕایەوە: ${error.message}`;
+          }
+        }
+        setStatus(managerStatus, `بەرهەمی “${name}” پاشەکەوت کرا.${warning}`, Boolean(warning));
+      } catch (error) {
+        console.error("Could not save product.", error);
+        let message = `پاشەکەوتی بەرهەم سەرکەوتوو نەبوو: ${error.message}`;
+        if (uploadedImage && !productSaved) {
+          try {
+            await removeStoredImage(uploadedImage.path);
+          } catch (cleanupError) {
+            console.error("Could not clean up an unused product image.", cleanupError);
+            message += ` وێنەی بارکراویش نەسڕایەوە: ${cleanupError.message}`;
+          }
+        }
+        setStatus(managerStatus, message, true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    productsList.addEventListener("click", async event => {
+      const editButton = event.target.closest("[data-edit-product]");
+      if (editButton) {
+        const product = products.find(item => item.id === editButton.dataset.editProduct);
+        if (product) editProduct(product);
+        return;
+      }
+      const deleteButton = event.target.closest("[data-delete-product]");
+      if (!deleteButton) return;
+      const product = products.find(item => item.id === deleteButton.dataset.deleteProduct);
+      if (!product || !window.confirm(`بەرهەمی “${product.name}” بسڕمەوە؟`)) return;
+      deleteButton.disabled = true;
+      setStatus(managerStatus, "بەرهەم دەسڕدرێتەوە...", false);
+      try {
+        const { error } = await supabaseClient.from("site_products").delete().eq("id", product.id);
+        if (error) throw error;
+        products = products.filter(item => item.id !== product.id);
+        renderProductsList();
+        renderBrandFlavours();
+        if (productForm.elements.id.value === product.id) resetProductForm();
+        let warning = "";
+        if (product.image_path) {
+          try {
+            await removeStoredImage(product.image_path);
+          } catch (error) {
+            console.error("Product deleted, but its image could not be removed.", error);
+            warning = ` وێنەکە لە هەڵگرتندا ماوەتەوە: ${error.message}`;
+          }
+        }
+        setStatus(managerStatus, `بەرهەمی “${product.name}” سڕایەوە.${warning}`, Boolean(warning));
+      } catch (error) {
+        console.error("Could not delete product.", error);
+        setStatus(managerStatus, `سڕینەوەی بەرهەم سەرکەوتوو نەبوو: ${error.message}`, true);
+        deleteButton.disabled = false;
+      }
+    });
+
+    document.getElementById("cancelProductEdit").addEventListener("click", resetProductForm);
+    bindImagePreview(productImageInput, productImagePreview);
+    bindImagePreview(heroImageInput, heroImagePreview);
+
+    contentForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const submit = document.getElementById("saveContentButton");
+      submit.disabled = true;
+      setStatus(managerStatus, "ناوەڕۆکی ماڵپەڕ پاشەکەوت دەکرێت...", false);
+      let uploadedImage = null;
+      let contentSaved = false;
+      try {
+        const values = Object.fromEntries(
+          [...new FormData(contentForm).entries()]
+            .filter(([key, value]) => key !== "hero_image" && typeof value === "string")
+            .map(([key, value]) => [key, value.trim()])
+        );
+        const file = heroImageInput.files[0];
+        if (file) uploadedImage = await uploadImage(file, "site");
+        const content = {
+          ...values,
+          id: "storefront",
+          hero_image_url: uploadedImage?.url || siteContent?.hero_image_url || "image/hayati6k.webp",
+          hero_image_path: uploadedImage?.path || siteContent?.hero_image_path || null,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await supabaseClient.from("site_content").upsert(content, { onConflict: "id" });
+        if (error) throw error;
+        contentSaved = true;
+        const previousImagePath = siteContent?.hero_image_path;
+        siteContent = content;
+        let warning = "";
+        if (uploadedImage && previousImagePath) {
+          try {
+            await removeStoredImage(previousImagePath);
+          } catch (error) {
+            console.error("Site content saved, but the previous hero image could not be removed.", error);
+            warning = ` وێنەی سەرەکیی کۆن نەسڕایەوە: ${error.message}`;
+          }
+        }
+        setStatus(managerStatus, `ناوەڕۆکی ماڵپەڕ پاشەکەوت کرا.${warning}`, Boolean(warning));
+      } catch (error) {
+        console.error("Could not save site content.", error);
+        let message = `پاشەکەوتی ناوەڕۆک سەرکەوتوو نەبوو: ${error.message}`;
+        if (uploadedImage && !contentSaved) {
+          try {
+            await removeStoredImage(uploadedImage.path);
+          } catch (cleanupError) {
+            console.error("Could not clean up an unused hero image.", cleanupError);
+            message += ` وێنەی بارکراویش نەسڕایەوە: ${cleanupError.message}`;
+          }
+        }
+        setStatus(managerStatus, message, true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    document.querySelector(".admin-tabs").addEventListener("click", event => {
+      const tab = event.target.closest("[data-manager-view]");
+      if (!tab) return;
+      for (const button of document.querySelectorAll("[data-manager-view]")) {
+        button.setAttribute("aria-selected", String(button === tab));
+      }
+      for (const section of document.querySelectorAll(".manager-section")) {
+        section.hidden = section.id !== tab.dataset.managerView;
+      }
+    });
 
     loginForm.addEventListener("submit", async event => {
       event.preventDefault();
