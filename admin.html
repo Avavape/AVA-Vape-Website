@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f3">
+  <title>AVA | بەڕێوەبردنی تامەکان</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172321;
+      --muted: #687571;
+      --paper: #f6f7f3;
+      --surface: #fff;
+      --soft: #edf1ec;
+      --line: #e2e8e2;
+      --green: #315d50;
+      --lime: #d3ef75;
+      --danger: #a63e39;
+      --shadow: 0 16px 42px rgba(28, 48, 41, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(760px, calc(100% - 32px)); margin: 0 auto; }
+    header {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { color: var(--ink); font-size: 25px; font-weight: 900; letter-spacing: -.08em; text-decoration: none; }
+    .brand span { color: var(--green); }
+    main { padding: 32px 0 60px; }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 6vw, 36px); letter-spacing: -.04em; }
+    .intro { margin: 0 0 24px; color: var(--muted); line-height: 1.65; }
+    .panel, .brand-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .login-panel { max-width: 460px; margin: 32px auto; }
+    label { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 800; }
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    input:focus { outline: 3px solid rgba(49, 93, 80, .16); border-color: var(--green); }
+    .button {
+      min-height: 44px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--lime);
+      font-weight: 900;
+    }
+    .button:disabled { cursor: wait; opacity: .65; }
+    .button-secondary { border: 1px solid var(--line); background: var(--surface); }
+    .button-danger { min-height: 38px; border: 1px solid #f0d7d4; color: var(--danger); background: #fff7f6; }
+    .login-panel .button { width: 100%; margin-top: 18px; }
+    .setup-note {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .status { min-height: 24px; margin: 12px 0 0; color: var(--green); font-size: 14px; font-weight: 700; }
+    .status.error { color: var(--danger); }
+    .manager-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .brand-list { display: grid; gap: 14px; margin-top: 20px; }
+    .brand-card h2 { margin: 0 0 14px; font-size: 20px; }
+    .flavour-list { display: grid; gap: 8px; padding: 0; margin: 0 0 16px; list-style: none; }
+    .flavour-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+      padding: 5px 7px 5px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--soft);
+    }
+    .flavour-name { overflow-wrap: anywhere; font-size: 14px; font-weight: 700; }
+    .add-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .add-form input { min-width: 0; }
+    .empty { color: var(--muted); font-size: 14px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) {
+      .wrap { width: calc(100% - 24px); }
+      header { padding: 14px 0; }
+      main { padding-top: 24px; }
+      .panel, .brand-card { padding: 16px; }
+      .manager-heading { align-items: center; }
+      .button-secondary { padding-inline: 11px; }
+      .add-form { grid-template-columns: 1fr; }
+      .add-form .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">AVA<span>.</span></a>
+      <button class="button button-secondary" id="signOut" type="button" hidden>چوونەدەرەوە</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel login-panel" id="loginPanel">
+      <h1>بەڕێوەبردنی تامەکان</h1>
+      <p class="intro">بۆ زیادکردن یان سڕینەوەی تامەکان، بچۆ ژوورەوە.</p>
+      <div class="setup-note" id="setupNote" hidden>
+        پێش چوونەژوورەوە، پڕۆژەی Supabase دروست بکە، فایلەکانی <strong>supabase-config.js</strong> و <strong>supabase-setup.sql</strong> ڕێکبخە، پاشان هەژماری بەڕێوەبەر زیاد بکە. تەنها کلیلە گشتییەکە بەکاربهێنە؛ کلیلەی <strong>service_role</strong> لەم ماڵپەڕەدا دانەمەزرێنە.
+      </div>
+      <form id="loginForm">
+        <label for="email">ئیمەیڵ</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">وشەی نهێنی</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button" id="loginButton" type="submit">چوونەژوورەوە</button>
+      </form>
+      <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="managerPanel" hidden>
+      <div class="manager-heading">
+        <div>
+          <h1>تامەکان</h1>
+          <p class="intro">تامێک زیاد بکە، یان بە دوگمەی سڕینەوە لایببە. گۆڕانکارییەکان دەستبەجێ پاشەکەوت دەبن.</p>
+        </div>
+        <span id="adminEmail"></span>
+      </div>
+      <p class="status" id="managerStatus" role="status" aria-live="polite"></p>
+      <div class="brand-list" id="brandList"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const brands = ["Hayati", "PIXL", "Higo", "IVG", "Elf Bar", "Crystal"];
+    const supabaseClient = window.supabase && window.AVA_SUPABASE_URL && window.AVA_SUPABASE_ANON_KEY
+      ? window.supabase.createClient(window.AVA_SUPABASE_URL, window.AVA_SUPABASE_ANON_KEY)
+      : null;
+    const loginPanel = document.getElementById("loginPanel");
+    const managerPanel = document.getElementById("managerPanel");
+    const loginForm = document.getElementById("loginForm");
+    const loginStatus = document.getElementById("loginStatus");
+    const managerStatus = document.getElementById("managerStatus");
+    const brandList = document.getElementById("brandList");
+    const signOutButton = document.getElementById("signOut");
+    let brandFlavours = {};
+
+    function setStatus(element, message, isError) {
+      element.textContent = message;
+      element.classList.toggle("error", Boolean(isError));
+    }
+
+    function showManager(session) {
+      loginPanel.hidden = true;
+      managerPanel.hidden = false;
+      signOutButton.hidden = false;
+      document.getElementById("adminEmail").textContent = session.user.email;
+      loadBrandFlavours();
+    }
+
+    async function loadBrandFlavours() {
+      setStatus(managerStatus, "تامەکان بار دەکرێن...", false);
+      try {
+        const { data, error } = await supabaseClient
+          .from("brand_flavours")
+          .select("brand, flavours")
+          .order("brand");
+        if (error) throw error;
+        brandFlavours = Object.fromEntries(brands.map(brand => [brand, []]));
+        for (const row of data) {
+          if (brands.includes(row.brand) && Array.isArray(row.flavours)) brandFlavours[row.brand] = row.flavours;
+        }
+        renderBrandFlavours();
+        setStatus(managerStatus, "تامەکان بارکران.", false);
+      } catch (error) {
+        console.error("Could not load brand flavours.", error);
+        setStatus(managerStatus, `تامەکان بار نەبوون: ${error.message}`, true);
+      }
+    }
+
+    function renderBrandFlavours() {
+      brandList.replaceChildren();
+      for (const brand of brands) {
+        const card = document.createElement("section");
+        card.className = "brand-card";
+
+        const heading = document.createElement("h2");
+        heading.textContent = brand;
+        card.append(heading);
+
+        const list = document.createElement("ul");
+        list.className = "flavour-list";
+        const flavoursForBrand = brandFlavours[brand] || [];
+        if (!flavoursForBrand.length) {
+          const empty = document.createElement("li");
+          empty.className = "empty";
+          empty.textContent = "هێشتا هیچ تامێک زیاد نەکراوە.";
+          list.append(empty);
+        }
+        flavoursForBrand.forEach((flavour, index) => {
+          const item = document.createElement("li");
+          item.className = "flavour-item";
+          const name = document.createElement("span");
+          name.className = "flavour-name";
+          name.textContent = flavour;
+          const remove = document.createElement("button");
+          remove.className = "button button-danger";
+          remove.type = "button";
+          remove.textContent = "سڕینەوە";
+          remove.setAttribute("aria-label", `سڕینەوەی ${flavour} لە ${brand}`);
+          remove.dataset.removeBrand = brand;
+          remove.dataset.removeIndex = String(index);
+          item.append(name, remove);
+          list.append(item);
+        });
+        card.append(list);
+
+        const form = document.createElement("form");
+        form.className = "add-form";
+        form.dataset.addBrand = brand;
+        const input = document.createElement("input");
+        input.name = "flavour";
+        input.type = "text";
+        input.maxLength = 80;
+        input.placeholder = `تامێکی نوێ بۆ ${brand}`;
+        input.setAttribute("aria-label", `تامێکی نوێ بۆ ${brand}`);
+        input.required = true;
+        const add = document.createElement("button");
+        add.className = "button";
+        add.type = "submit";
+        add.textContent = "زیادکردنی تام";
+        form.append(input, add);
+        card.append(form);
+        brandList.append(card);
+      }
+    }
+
+    async function saveBrandFlavours(brand, nextFlavours) {
+      setStatus(managerStatus, "گۆڕانکارییەکان پاشەکەوت دەکرێن...", false);
+      try {
+        const { error } = await supabaseClient.from("brand_flavours").upsert({
+          brand,
+          flavours: nextFlavours,
+          updated_at: new Date().toISOString()
+        });
+        if (error) throw error;
+      } catch (error) {
+        console.error("Could not save brand flavours.", error);
+        setStatus(managerStatus, `پاشەکەوت نەکرا: ${error.message}`, true);
+        return false;
+      }
+      brandFlavours[brand] = nextFlavours;
+      renderBrandFlavours();
+      setStatus(managerStatus, `تامەکانی ${brand} پاشەکەوت کران.`, false);
+      return true;
+    }
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!supabaseClient) {
+        setStatus(loginStatus, "ڕێکخستنی Supabase تەواو نییە.", true);
+        return;
+      }
+      const submit = document.getElementById("loginButton");
+      submit.disabled = true;
+      setStatus(loginStatus, "چوونەژوورەوە...", false);
+      const formData = new FormData(loginForm);
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: formData.get("email"),
+          password: formData.get("password")
+        });
+        if (error) throw error;
+        showManager(data.session);
+        return;
+      } catch (error) {
+        console.error("Admin sign-in failed.", error);
+        setStatus(loginStatus, `چوونەژوورەوە سەرکەوتوو نەبوو: ${error.message}`, true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    brandList.addEventListener("click", async event => {
+      const remove = event.target.closest("[data-remove-brand]");
+      if (!remove) return;
+      const brand = remove.dataset.removeBrand;
+      const index = Number(remove.dataset.removeIndex);
+      const nextFlavours = [...brandFlavours[brand]];
+      nextFlavours.splice(index, 1);
+      await saveBrandFlavours(brand, nextFlavours);
+    });
+
+    brandList.addEventListener("submit", async event => {
+      const form = event.target.closest("[data-add-brand]");
+      if (!form) return;
+      event.preventDefault();
+      const brand = form.dataset.addBrand;
+      const input = form.elements.flavour;
+      const flavour = input.value.trim();
+      const existing = brandFlavours[brand] || [];
+      if (existing.some(item => item.toLocaleLowerCase() === flavour.toLocaleLowerCase())) {
+        setStatus(managerStatus, "ئەم تامە پێشتر لە لیستەکەدایە.", true);
+        return;
+      }
+      await saveBrandFlavours(brand, [...existing, flavour]);
+    });
+
+    signOutButton.addEventListener("click", async () => {
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+      } catch (error) {
+        console.error("Admin sign-out failed.", error);
+        setStatus(managerStatus, `چوونەدەرەوە سەرکەوتوو نەبوو: ${error.message}`, true);
+        return;
+      }
+      managerPanel.hidden = true;
+      signOutButton.hidden = true;
+      loginPanel.hidden = false;
+      loginForm.reset();
+      setStatus(loginStatus, "چوویتە دەرەوە.", false);
+    });
+
+    if (!supabaseClient) {
+      document.getElementById("setupNote").hidden = false;
+    } else {
+      supabaseClient.auth.getSession()
+        .then(({ data, error }) => {
+          if (error) throw error;
+          if (data.session) showManager(data.session);
+        })
+        .catch(error => {
+          console.error("Could not restore the admin session.", error);
+          setStatus(loginStatus, `دانیشتنەکە نەخوێندرایەوە: ${error.message}`, true);
+        });
+    }
+  </script>
+</body>
+</html>
