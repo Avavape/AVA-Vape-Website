@@ -670,7 +670,14 @@ United Kingdom</p>
     }
 
     function getProductFlavourKey(product) {
-      return product.brand || product.id || product.name;
+      return product.id || product.name;
+    }
+
+    function getProductFlavours(product) {
+      const key = getProductFlavourKey(product);
+      return Object.prototype.hasOwnProperty.call(flavours, key)
+        ? flavours[key]
+        : flavours[product.brand] || [];
     }
 
     const fallbackProducts = [
@@ -801,7 +808,6 @@ United Kingdom</p>
         const button = document.createElement("button");
         button.className = "view-button";
         button.type = "button";
-        button.dataset.viewFlavour = getProductFlavourKey(product);
         button.dataset.viewProduct = product.id || product.name;
         button.textContent = "View flavours";
         footer.append(price, button);
@@ -978,38 +984,11 @@ United Kingdom</p>
     });
     search.addEventListener("input", renderProducts);
 
-    async function openBrandModal(brand) {
-      await refreshFlavoursFromCloud();
-      const brandFlavours = flavours[brand] || [];
-      modalTitle.textContent = `${brand} flavours`;
-      if (flavourSyncError) {
-        modalContent.textContent = flavourSyncError;
-      } else if (!brandFlavours.length) {
-        modalContent.textContent = "No flavours are listed right now. Please ask in store.";
-      } else {
-        modalContent.replaceChildren();
-        const flavourList = document.createElement("div");
-        flavourList.className = "flavour-list";
-        flavourList.setAttribute("aria-label", `${brand} flavours`);
-        brandFlavours.forEach(flavour => {
-          const item = document.createElement("div");
-          item.className = "flavour";
-          item.textContent = flavour;
-          flavourList.append(item);
-        });
-        const note = document.createElement("p");
-        note.className = "flavour-note";
-        note.textContent = "Flavour selection and availability may vary by product and current stock.";
-        modalContent.append(flavourList, note);
-      }
-      modal.hidden = false;
-    }
-
     async function openProductModal(productName) {
       const product = products.find(item => item.id === productName || item.name === productName);
       if (!product) return;
       await refreshFlavoursFromCloud();
-      const productFlavours = flavours[getProductFlavourKey(product)] || [];
+      const productFlavours = getProductFlavours(product);
       modalTitle.textContent = product.name;
       modalContent.replaceChildren();
       const description = document.createElement("p");
@@ -1055,8 +1034,7 @@ United Kingdom</p>
       const art = event.target.closest(".card-art");
       if (art) {
         const product = products.find(item => item.id === art.dataset.productId);
-        if (product?.brand) openBrandModal(product.brand);
-        else if (product) openProductModal(product.id || product.name);
+        if (product) openProductModal(product.id || product.name);
       }
     });
     grid.addEventListener("keydown", event => {
