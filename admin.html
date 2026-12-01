@@ -1,4 +1,6 @@
-<!DOCTYPE html><html lang="ckb" dir="rtl"><head>
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f3">
@@ -140,7 +142,7 @@
   <header>
     <div class="wrap header-inner">
       <a class="brand" href="index.html">AVA<span>.</span></a>
-      <button class="button button-secondary" id="signOut" type="button" hidden="">چوونەدەرەوە</button>
+      <button class="button button-secondary" id="signOut" type="button" hidden>چوونەدەرەوە</button>
     </div>
   </header>
 
@@ -148,35 +150,35 @@
     <section class="panel login-panel" id="loginPanel">
       <h1>بەڕێوەبردنی ماڵپەڕ</h1>
       <p class="intro">بۆ بەڕێوەبردنی بەرهەم، وێنە، تام و ناوەڕۆکی ماڵپەڕ، بچۆ ژوورەوە.</p>
-      <div class="setup-note" id="setupNote" hidden="">
+      <div class="setup-note" id="setupNote" hidden>
         پێش چوونەژوورەوە، پڕۆژەی Supabase دروست بکە، فایلەکانی <strong>supabase-config.js</strong> و <strong>supabase-setup.sql</strong> ڕێکبخە، پاشان هەژماری بەڕێوەبەر زیاد بکە. تەنها کلیلە گشتییەکە بەکاربهێنە؛ کلیلەی <strong>service_role</strong> لەم ماڵپەڕەدا دانەمەزرێنە.
       </div>
       <form id="loginForm">
         <label for="email">ئیمەیڵ</label>
-        <input id="email" name="email" type="email" autocomplete="username" required="">
+        <input id="email" name="email" type="email" autocomplete="username" required>
         <label for="password">وشەی نهێنی</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required="">
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
         <button class="button" id="loginButton" type="submit">چوونەژوورەوە</button>
       </form>
       <button class="button button-secondary" id="requestPasswordReset" type="button">وشەی نهێنیم لەبیرچووە</button>
       <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="panel login-panel" id="passwordResetPanel" hidden="">
+    <section class="panel login-panel" id="passwordResetPanel" hidden>
       <h1>وشەی نهێنی نوێ</h1>
       <p class="intro">وشەی نهێنییەکی نوێ دابنێ بۆ چوونەژوورەوە.</p>
       <form id="passwordResetForm">
         <label for="newPassword">وشەی نهێنی نوێ</label>
-        <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required="">
+        <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
         <label for="confirmPassword">دووبارە وشەی نهێنی</label>
-        <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required="">
+        <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
         <button class="button" id="savePasswordButton" type="submit">پاشەکەوتکردنی وشەی نهێنی</button>
       </form>
       <button class="button button-secondary" id="backToLogin" type="button">گەڕانەوە بۆ چوونەژوورەوە</button>
       <p class="status" id="resetStatus" role="status" aria-live="polite"></p>
     </section>
 
-    <section id="managerPanel" hidden="">
+    <section id="managerPanel" hidden>
       <div class="manager-heading">
         <div>
           <h1>بەڕێوەبردنی ماڵپەڕ</h1>
@@ -199,11 +201,11 @@
             <div class="field-grid">
               <div>
                 <label for="productName">ناوی بەرهەم</label>
-                <input id="productName" name="name" maxlength="100" required="">
+                <input id="productName" name="name" maxlength="100" required>
               </div>
               <div>
                 <label for="productCategory">جۆری بەرهەم</label>
-                <input id="productCategory" name="category" list="productCategories" maxlength="60" required="">
+                <input id="productCategory" name="category" list="productCategories" maxlength="60" required>
                 <datalist id="productCategories">
                   <option value="Vape brands"></option>
                   <option value="E-liquids"></option>
@@ -225,12 +227,12 @@
               <div class="field-wide">
                 <label for="productImage">وێنەی بەرهەم (JPG, PNG یان WebP؛ تا ٥ MB)</label>
                 <input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp">
-                <img class="image-preview" id="productImagePreview" alt="پێشبینی وێنەی بەرهەم" hidden="">
+                <img class="image-preview" id="productImagePreview" alt="پێشبینی وێنەی بەرهەم" hidden>
               </div>
             </div>
             <div class="form-actions">
               <button class="button" id="saveProductButton" type="submit">پاشەکەوتکردنی بەرهەم</button>
-              <button class="button button-secondary" id="cancelProductEdit" type="button" hidden="">هەڵوەشاندنەوە</button>
+              <button class="button button-secondary" id="cancelProductEdit" type="button" hidden>هەڵوەشاندنەوە</button>
             </div>
           </form>
         </div>
@@ -240,7 +242,7 @@
         </div>
       </section>
 
-      <section class="manager-section" id="flavoursPanel" hidden="">
+      <section class="manager-section" id="flavoursPanel" hidden>
         <div class="panel">
           <h2>بەڕێوەبردنی تامەکان</h2>
           <p class="content-note">تامەکان بۆ هەر بەرهەم و جۆرێک جیا دەبەستنەوە: Vape brands، E-liquids، Nicotine pouches و هەر بەرهەمێکی نوێ.</p>
@@ -250,7 +252,7 @@
         </div>
       </section>
 
-      <section class="manager-section" id="contentPanel" hidden="">
+      <section class="manager-section" id="contentPanel" hidden>
         <div class="panel">
           <h2>دەقی ماڵپەڕ و زانیاری دوکان</h2>
           <p class="content-note">ئەم خانانە ناوەڕۆکی ماڵپەڕ دەگۆڕن؛ پەیامی تەمەنی ١٨+ و پشکنینی تەمەن بەهۆی یاسا هەمیشە چالاک دەمێننەوە.</p>
@@ -258,68 +260,68 @@
             <div class="field-grid">
               <div class="field-wide">
                 <label for="topbarMessage">پەیامی سەرەوە</label>
-                <input id="topbarMessage" name="topbar_message" maxlength="120" required="">
+                <input id="topbarMessage" name="topbar_message" maxlength="120" required>
               </div>
               <div>
                 <label for="heroEyebrow">دەقی بچوکی سەرەوە</label>
-                <input id="heroEyebrow" name="hero_eyebrow" maxlength="100" required="">
+                <input id="heroEyebrow" name="hero_eyebrow" maxlength="100" required>
               </div>
               <div>
                 <label for="heroButtonLabel">دەقی دوگمەی سەرەکی</label>
-                <input id="heroButtonLabel" name="hero_button_label" maxlength="80" required="">
+                <input id="heroButtonLabel" name="hero_button_label" maxlength="80" required>
               </div>
               <div class="field-wide">
                 <label for="heroTitle">ناونیشانی سەرەکی (هەر دێڕێک بە دێڕێک بنووسە)</label>
-                <textarea id="heroTitle" name="hero_title" rows="2" maxlength="180" required=""></textarea>
+                <textarea id="heroTitle" name="hero_title" rows="2" maxlength="180" required></textarea>
               </div>
               <div class="field-wide">
                 <label for="heroDescription">وەسفی سەرەکی</label>
-                <textarea id="heroDescription" name="hero_description" maxlength="500" required=""></textarea>
+                <textarea id="heroDescription" name="hero_description" maxlength="500" required></textarea>
               </div>
               <div>
                 <label for="shopHeading">ناونیشانی بەشی بەرهەم</label>
-                <input id="shopHeading" name="shop_heading" maxlength="100" required="">
+                <input id="shopHeading" name="shop_heading" maxlength="100" required>
               </div>
               <div>
                 <label for="shopDescription">وەسفی بەشی بەرهەم</label>
-                <input id="shopDescription" name="shop_description" maxlength="240" required="">
+                <input id="shopDescription" name="shop_description" maxlength="240" required>
               </div>
               <div>
                 <label for="categoryFilterLabel">ناونیشانی بەشی جۆری بەرهەم (Shop by category)</label>
-                <input id="categoryFilterLabel" name="category_filter_label" maxlength="80" required="">
+                <input id="categoryFilterLabel" name="category_filter_label" maxlength="80" required>
               </div>
               <div>
                 <label for="brandFilterLabel">ناونیشانی بەشی براند (Shop by brand)</label>
-                <input id="brandFilterLabel" name="brand_filter_label" maxlength="80" required="">
+                <input id="brandFilterLabel" name="brand_filter_label" maxlength="80" required>
               </div>
               <p class="content-note field-wide">ناوی جۆر و براندەکان لە خانەی جۆر و براندی بەرهەمەکانەوە وەردەگیرێن و لە بەشی بەرهەمەکان دەستکاری دەکرێن.</p>
               <div>
                 <label for="localPerk">پەیامی دوکان</label>
-                <input id="localPerk" name="local_perk" maxlength="100" required="">
+                <input id="localPerk" name="local_perk" maxlength="100" required>
               </div>
               <div>
                 <label for="servicePerk">پەیامی خزمەتگوزاری</label>
-                <input id="servicePerk" name="service_perk" maxlength="100" required="">
+                <input id="servicePerk" name="service_perk" maxlength="100" required>
               </div>
               <div>
                 <label for="locationEyebrow">دەقی بچوکی ناونیشان</label>
-                <input id="locationEyebrow" name="location_eyebrow" maxlength="100" required="">
+                <input id="locationEyebrow" name="location_eyebrow" maxlength="100" required>
               </div>
               <div>
                 <label for="locationTitle">ناونیشانی بەشی دوکان</label>
-                <input id="locationTitle" name="location_title" maxlength="100" required="">
+                <input id="locationTitle" name="location_title" maxlength="100" required>
               </div>
               <div class="field-wide">
                 <label for="shopAddress">ناونیشانی دوکان (هەر دێڕێک جیاواز)</label>
-                <textarea id="shopAddress" name="shop_address" rows="3" maxlength="300" required=""></textarea>
+                <textarea id="shopAddress" name="shop_address" rows="3" maxlength="300" required></textarea>
               </div>
               <div class="field-wide">
                 <label for="mapQuery">گەڕان بۆ شوێنی نەخشە</label>
-                <input id="mapQuery" name="map_query" maxlength="200" required="">
+                <input id="mapQuery" name="map_query" maxlength="200" required>
               </div>
               <div>
                 <label for="directionsLabel">دەقی لینکی ئاراستە</label>
-                <input id="directionsLabel" name="directions_label" maxlength="80" required="">
+                <input id="directionsLabel" name="directions_label" maxlength="80" required>
               </div>
               <div>
                 <label for="contactPhone">ژمارەی تەلەفۆن (ئارەزوومەندانە)</label>
@@ -331,17 +333,17 @@
               </div>
               <div>
                 <label for="footerNote">دەقی خوارەوەی ماڵپەڕ</label>
-                <input id="footerNote" name="footer_note" maxlength="240" required="">
+                <input id="footerNote" name="footer_note" maxlength="240" required>
               </div>
               <div class="field-wide">
                 <label for="legalNotice">ئاگاداریی یاسایی (ئاگاداری ١٨+ لێی مەسڕەوە)</label>
-                <textarea id="legalNotice" name="legal_notice" rows="3" maxlength="800" required=""></textarea>
+                <textarea id="legalNotice" name="legal_notice" rows="3" maxlength="800" required></textarea>
               </div>
               <div class="field-wide">
                 <label for="heroImage">وێنەکانی پاشبنەمای بەشی سەرەکی (JPG, PNG یان WebP؛ هەر وێنەیەک تا ٥ MB)</label>
                 <p class="content-note">چەند وێنە لە یەک جار یان بە یەک بە یەک زیاد بکە؛ هەر وێنەیەک هەر ٥ چرکە دەگۆڕێت. هەر وێنەیەک تا ٥ MB بێت.</p>
-                <input id="heroImage" name="hero_image" type="file" accept="image/jpeg,image/png,image/webp" multiple="">
-                <button class="button-secondary" id="clearHeroImages" type="button" hidden="">لابردنی وێنە هەڵبژێردراوەکان</button>
+                <input id="heroImage" name="hero_image" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                <button class="button-secondary" id="clearHeroImages" type="button" hidden>لابردنی وێنە هەڵبژێردراوەکان</button>
                 <div class="hero-image-previews" id="heroImagePreviews" aria-live="polite"></div>
               </div>
             </div>
@@ -1136,6 +1138,5 @@
         });
     }
   </script>
-
-
-</body></html>
+</body>
+</html>
