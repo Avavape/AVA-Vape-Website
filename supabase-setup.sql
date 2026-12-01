@@ -99,12 +99,16 @@ create table if not exists public.site_content (
   footer_note text not null default '406 Morningside Road, Edinburgh EH10 5HY',
   hero_image_url text not null default 'image/hayati6k.webp',
   hero_image_path text,
+  hero_image_urls jsonb not null default '[]'::jsonb,
+  hero_image_paths jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
 
 alter table public.site_content
   add column if not exists category_filter_label text not null default 'Shop by category',
-  add column if not exists brand_filter_label text not null default 'Shop by brand';
+  add column if not exists brand_filter_label text not null default 'Shop by brand',
+  add column if not exists hero_image_urls jsonb not null default '[]'::jsonb,
+  add column if not exists hero_image_paths jsonb not null default '[]'::jsonb;
 
 alter table public.site_content enable row level security;
 grant select on public.site_content to anon, authenticated;
