@@ -666,7 +666,7 @@
           ? { image: "image/hayati6k.webp" }
           : brand === "PIXL"
             ? { image: "image/pixl.webp" }
-            : { emoji: brand }),
+            : brand === "Higo"               ? { image: "image/higo.jpg" }               : { emoji: brand }),
         bg: index % 2 ? "#e8edf0" : "#eeeaf3"
       })),
       { name: "E-liquids", category: "E-liquids", description: "Explore available flavours and strengths in store.", emoji: "◌", bg: "#e8edf0" },
