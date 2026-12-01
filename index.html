@@ -99,21 +99,28 @@
     }
 
     .hero {
+      position: relative;
+      isolation: isolate;
       min-height: 430px;
       display: grid;
-      grid-template-columns: 1.12fr .88fr;
       align-items: center;
-      gap: 20px;
+      grid-template-columns: 1fr;
       margin-top: 28px;
       padding: 48px 7%;
       overflow: hidden;
       border-radius: 28px;
-      background: linear-gradient(125deg, #e6e8ff 0%, #f4edf6 53%, #ffeeda 100%);
+      background: #172321;
       box-shadow: var(--shadow);
     }
-    :root[data-theme="dark"] .hero {
-      background: linear-gradient(125deg, #292746 0%, #272036 53%, #33271f 100%);
+    .hero::before {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(13, 22, 19, .82) 0%, rgba(13, 22, 19, .58) 48%, rgba(13, 22, 19, .16) 100%);
+      content: "";
+      pointer-events: none;
     }
+    .hero-content { position: relative; z-index: 2; max-width: 650px; }
     .eyebrow {
       display: inline-block;
       margin-bottom: 14px;
@@ -152,28 +159,13 @@
       box-shadow: 0 12px 28px rgba(105, 91, 214, .22);
     }
     .primary-button:hover { transform: translateY(-2px); }
-    .hero-art {
-      position: relative;
-      min-height: 300px;
-      display: grid;
-      place-items: center;
-    }
-    .orb {
-      position: absolute;
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      background: rgba(105, 91, 214, .12);
-      box-shadow: 0 0 70px rgba(105, 91, 214, .12);
-    }
     .hero-image {
-      position: relative;
-      z-index: 1;
-      width: 330px;
-      height: 330px;
-      object-fit: contain;
-      filter: drop-shadow(0 22px 18px rgba(55, 48, 88, .20));
-      transform: rotate(-4deg);
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .section-heading {
@@ -405,8 +397,7 @@
     .age-no { background: #eeeef4; color: #202534; }
 
     @media (max-width: 800px) {
-      .hero { grid-template-columns: 1fr .7fr; min-height: 380px; }
-      .hero-image { width: 260px; height: 260px; }
+      .hero { min-height: 400px; }
       .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 560px) {
@@ -418,13 +409,10 @@
       .nav-links a { font-size: 12px; }
       .theme-toggle { width: 38px; height: 38px; }
       .hero {
-        grid-template-columns: 1fr;
         margin-top: 14px;
-        padding: 28px 22px;
+        min-height: 430px;
+        padding: 32px 22px;
       }
-      .hero-art { min-height: 220px; grid-row: 1; }
-      .orb { width: 210px; height: 210px; }
-      .hero-image { width: 230px; height: 230px; }
       h1 { font-size: 42px; }
       .section-heading { align-items: stretch; flex-direction: column; margin-top: 40px; }
       .section-heading h2 { font-size: 27px; }
@@ -484,9 +472,8 @@
       color: #f5f8f2;
       box-shadow: 0 24px 60px rgba(23, 35, 33, .18);
     }
-    :root[data-theme="dark"] .hero { background: #202b27; }
     .hero .eyebrow {
-      background: rgba(211, 239, 117, .13);
+      background: rgba(23, 35, 33, .62);
       color: #d3ef75;
     }
     .hero h1 { max-width: 560px; font-size: clamp(44px, 6vw, 72px); }
@@ -498,13 +485,6 @@
     }
     .primary-button { border-radius: 999px; padding: 15px 22px; }
     .primary-button:hover, .view-button:hover { background: #c6e35f; }
-    .orb {
-      width: 300px;
-      height: 300px;
-      background: rgba(211, 239, 117, .10);
-      box-shadow: 0 0 90px rgba(211, 239, 117, .10);
-    }
-    .hero-image { filter: drop-shadow(0 26px 26px rgba(0, 0, 0, .32)); }
     .section-heading { margin-top: 64px; }
     .section-heading h2 { font-size: clamp(28px, 4vw, 38px); }
     .section-heading p { font-size: 14px; }
@@ -535,8 +515,6 @@
     }
     @media (max-width: 560px) {
       .hero { border-radius: 18px; }
-      .hero-art { min-height: 205px; }
-      .hero-image { width: 220px; height: 220px; }
       .products { gap: 10px; }
       .card-art { height: 135px; }
       .card-body { padding: 11px; }
@@ -560,16 +538,13 @@
 
   <main class="wrap">
     <section class="hero">
-      <div>
+      <img class="hero-image" id="heroImage" src="image/hayati6k.webp" alt="">
+      <div class="hero-content">
         <span class="eyebrow" id="heroEyebrow">AVA · MORNINGSIDE, EDINBURGH</span>
         <h1 id="heroTitle">Your favourites.
 All in one place.</h1>
         <p id="heroDescription">Explore a considered range of vape products, e-liquids and nicotine pouches from the brands you know.</p>
         <a class="primary-button" id="heroButton" href="#products"><span id="heroButtonLabel">Explore the range</span> <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orb"></div>
-        <img class="hero-image" id="heroImage" src="image/hayati6k.webp" alt="">
       </div>
     </section>
 
