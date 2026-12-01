@@ -84,6 +84,8 @@ create table if not exists public.site_content (
   hero_button_label text not null default 'Explore the range',
   shop_heading text not null default 'Find your AVA',
   shop_description text not null default 'Browse by product type or discover your favourite brand.',
+  category_filter_label text not null default 'Shop by category',
+  brand_filter_label text not null default 'Shop by brand',
   local_perk text not null default 'Local Edinburgh shop',
   service_perk text not null default 'Friendly in-store help',
   legal_notice text not null default 'Vaping and nicotine products are for adults aged 18 and over only. Product range and availability may change; please ask in store for current details. Products are subject to current UK regulations. Use nicotine products responsibly and in accordance with local laws.',
@@ -99,6 +101,10 @@ create table if not exists public.site_content (
   hero_image_path text,
   updated_at timestamptz not null default now()
 );
+
+alter table public.site_content
+  add column if not exists category_filter_label text not null default 'Shop by category',
+  add column if not exists brand_filter_label text not null default 'Shop by brand';
 
 alter table public.site_content enable row level security;
 grant select on public.site_content to anon, authenticated;
