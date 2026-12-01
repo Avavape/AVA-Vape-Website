@@ -18,14 +18,14 @@ drop policy if exists "AVA admin can insert brand flavours" on public.brand_flav
 create policy "AVA admin can insert brand flavours"
   on public.brand_flavours for insert
   to authenticated
-  with check (lower(auth.jwt() ->> 'email') = lower('YOUR_ADMIN_EMAIL'));
+  with check (lower(auth.jwt() ->> 'email') = lower('arkarkdup6@gmail.com'));
 
 drop policy if exists "AVA admin can update brand flavours" on public.brand_flavours;
 create policy "AVA admin can update brand flavours"
   on public.brand_flavours for update
   to authenticated
-  using (lower(auth.jwt() ->> 'email') = lower('YOUR_ADMIN_EMAIL'))
-  with check (lower(auth.jwt() ->> 'email') = lower('YOUR_ADMIN_EMAIL'));
+  using (lower(auth.jwt() ->> 'email') = lower('arkarkdup6@gmail.com'))
+  with check (lower(auth.jwt() ->> 'email') = lower('arkarkdup6@gmail.com'));
 
 insert into public.brand_flavours (brand, flavours) values
   ('Hayati', array['Blue Razz Cherry', 'Blue Razz Lemonade', 'Blueberry Raspberry', 'Blueberry Sour Raspberry', 'Cherry Ice', 'Double Apple', 'Grape Berry', 'Grape Mint', 'Lemon & Lime', 'Mr Blue', 'Peach Ice', 'Pink Lemonade', 'Strawberry Ice', 'Strawberry Kiwi', 'Summer Dream', 'Tropical Punch', 'Watermelon Ice']),
