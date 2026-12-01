@@ -111,6 +111,8 @@
     .field-wide { grid-column: 1 / -1; }
     .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .image-preview { display: block; width: min(220px, 100%); max-height: 180px; margin-top: 10px; object-fit: cover; border-radius: 12px; }
+    .hero-image-previews { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .hero-image-previews .image-preview { width: min(200px, calc(50% - 5px)); height: 110px; margin: 0; }
     .products-list { display: grid; gap: 10px; margin-top: 18px; }
     .product-row { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
     .product-row img { width: 76px; height: 76px; object-fit: cover; border-radius: 9px; background: var(--soft); }
@@ -243,7 +245,7 @@
       <section class="manager-section" id="flavoursPanel" hidden>
         <div class="panel">
           <h2>بەڕێوەبردنی تامەکان</h2>
-          <p class="content-note">براندەکان لە بەرهەمەکانی جۆری “Vape brands” دروست دەبن. سەرەتا براندێک وەک بەرهەم زیاد بکە، پاشان تامەکانی زیاد بکە.</p>
+          <p class="content-note">تامەکان بۆ هەر بەرهەم و جۆرێک جیا دەبەستنەوە: Vape brands، E-liquids، Nicotine pouches و هەر بەرهەمێکی نوێ.</p>
           <div class="brand-list" id="brandList"></div>
         </div>
       </section>
@@ -336,10 +338,11 @@
                 <textarea id="legalNotice" name="legal_notice" rows="3" maxlength="800" required></textarea>
               </div>
               <div class="field-wide">
-                <label for="heroImage">وێنەی پاشبنەمای بەشی سەرەکی (JPG, PNG یان WebP؛ تا ٥ MB)</label>
-                <p class="content-note">وێنەکە تەواوی بەشی سەرەوە دادەپۆشێت؛ وێنەی پانۆراما باشترە.</p>
-                <input id="heroImage" name="hero_image" type="file" accept="image/jpeg,image/png,image/webp">
-                <img class="image-preview" id="heroImagePreview" alt="پێشبینی پاشبنەمای بەشی سەرەکی" hidden>
+                <label for="heroImage">وێنەکانی پاشبنەمای بەشی سەرەکی (JPG, PNG یان WebP؛ هەر وێنەیەک تا ٥ MB)</label>
+                <p class="content-note">چەند وێنە لە یەک جار یان بە یەک بە یەک زیاد بکە؛ هەر وێنەیەک هەر ٥ چرکە دەگۆڕێت. هەر وێنەیەک تا ٥ MB بێت.</p>
+                <input id="heroImage" name="hero_image" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                <button class="button-secondary" id="clearHeroImages" type="button" hidden>لابردنی وێنە هەڵبژێردراوەکان</button>
+                <div class="hero-image-previews" id="heroImagePreviews" aria-live="polite"></div>
               </div>
             </div>
             <div class="form-actions">
@@ -375,7 +378,10 @@
     const productImageInput = document.getElementById("productImage");
     const productImagePreview = document.getElementById("productImagePreview");
     const heroImageInput = document.getElementById("heroImage");
-    const heroImagePreview = document.getElementById("heroImagePreview");
+    const heroImagePreviews = document.getElementById("heroImagePreviews");
+    const clearHeroImagesButton = document.getElementById("clearHeroImages");
+    let heroPreviewObjectUrls = [];
+    let selectedHeroFiles = [];
     let brandFlavours = {};
     let products = [];
     let siteContent = null;
@@ -468,10 +474,10 @@
         const field = contentForm.elements.namedItem(key);
         if (field && typeof value === "string") field.value = value;
       }
-      if (data.hero_image_url) {
-        heroImagePreview.src = data.hero_image_url;
-        heroImagePreview.hidden = false;
-      }
+      const heroImages = Array.isArray(data.hero_image_urls) && data.hero_image_urls.length
+        ? data.hero_image_urls
+        : [data.hero_image_url].filter(Boolean);
+      renderHeroImagePreviews(heroImages);
     }
 
     function renderProductsList() {
@@ -605,30 +611,80 @@
       });
     }
 
+    function renderHeroImagePreviews(urls) {
+      for (const objectUrl of heroPreviewObjectUrls) URL.revokeObjectURL(objectUrl);
+      heroPreviewObjectUrls = [];
+      heroImagePreviews.replaceChildren();
+      for (const url of urls.filter(value => typeof value === "string" && value)) {
+        const image = document.createElement("img");
+        image.className = "image-preview";
+        image.src = url;
+        image.alt = "پێشبینی وێنەی پاشبنەمای بەشی سەرەکی";
+        heroImagePreviews.append(image);
+      }
+      clearHeroImagesButton.hidden = selectedHeroFiles.length === 0;
+    }
+
+    heroImageInput.addEventListener("change", () => {
+      const files = [...heroImageInput.files];
+      try {
+        files.forEach(validateImageFile);
+      } catch (error) {
+        heroImageInput.value = "";
+        setStatus(managerStatus, error.message, true);
+        return;
+      }
+      for (const file of files) {
+        const alreadySelected = selectedHeroFiles.some(selected =>
+          selected.name === file.name && selected.size === file.size && selected.lastModified === file.lastModified
+        );
+        if (!alreadySelected) selectedHeroFiles.push(file);
+      }
+      heroImageInput.value = "";
+      renderHeroImagePreviews(selectedHeroFiles.map(file => {
+        const objectUrl = URL.createObjectURL(file);
+        heroPreviewObjectUrls.push(objectUrl);
+        return objectUrl;
+      }));
+    });
+
+    clearHeroImagesButton.addEventListener("click", () => {
+      selectedHeroFiles = [];
+      heroImageInput.value = "";
+      const savedHeroImages = Array.isArray(siteContent?.hero_image_urls) && siteContent.hero_image_urls.length
+        ? siteContent.hero_image_urls
+        : [siteContent?.hero_image_url].filter(Boolean);
+      renderHeroImagePreviews(savedHeroImages);
+    });
+
     function renderBrandFlavours() {
       brandList.replaceChildren();
-      const brands = [...new Set([
-        ...products.map(product => product.brand).filter(Boolean),
-        ...Object.keys(brandFlavours)
-      ])].sort((left, right) => left.localeCompare(right));
-      if (!brands.length) {
+      const flavourTargets = [...products].sort((left, right) =>
+        String(left.sort_order || 0) - String(right.sort_order || 0) ||
+        left.name.localeCompare(right.name)
+      );
+      if (!flavourTargets.length) {
         const empty = document.createElement("p");
         empty.className = "empty";
-        empty.textContent = "سەرەتا براندێک لە بەشی بەرهەمەکان زیاد بکە.";
+        empty.textContent = "سەرەتا بەرهەمێک لە بەشی بەرهەمەکان زیاد بکە.";
         brandList.append(empty);
         return;
       }
-      for (const brand of brands) {
+      for (const product of flavourTargets) {
+        const targetKey = product.brand || product.id || product.name;
+        const targetLabel = product.brand
+          ? `${product.brand} · ${product.category || "Vape brand"}`
+          : `${product.name} · ${product.category || "بەرهەم"}`;
         const card = document.createElement("section");
         card.className = "brand-card";
 
         const heading = document.createElement("h2");
-        heading.textContent = brand;
+        heading.textContent = targetLabel;
         card.append(heading);
 
         const list = document.createElement("ul");
         list.className = "flavour-list";
-        const flavoursForBrand = brandFlavours[brand] || [];
+        const flavoursForBrand = brandFlavours[targetKey] || [];
         if (!flavoursForBrand.length) {
           const empty = document.createElement("li");
           empty.className = "empty";
@@ -645,8 +701,8 @@
           remove.className = "button button-danger";
           remove.type = "button";
           remove.textContent = "سڕینەوە";
-          remove.setAttribute("aria-label", `سڕینەوەی ${flavour} لە ${brand}`);
-          remove.dataset.removeBrand = brand;
+          remove.setAttribute("aria-label", `سڕینەوەی ${flavour} لە ${targetLabel}`);
+          remove.dataset.removeBrand = targetKey;
           remove.dataset.removeIndex = String(index);
           item.append(name, remove);
           list.append(item);
@@ -655,13 +711,13 @@
 
         const form = document.createElement("form");
         form.className = "add-form";
-        form.dataset.addBrand = brand;
+        form.dataset.addBrand = targetKey;
         const input = document.createElement("input");
         input.name = "flavour";
         input.type = "text";
         input.maxLength = 80;
-        input.placeholder = `تامێکی نوێ بۆ ${brand}`;
-        input.setAttribute("aria-label", `تامێکی نوێ بۆ ${brand}`);
+        input.placeholder = `تامێکی نوێ بۆ ${targetLabel}`;
+        input.setAttribute("aria-label", `تامێکی نوێ بۆ ${targetLabel}`);
         input.required = true;
         const add = document.createElement("button");
         add.className = "button";
@@ -800,14 +856,13 @@
 
     document.getElementById("cancelProductEdit").addEventListener("click", resetProductForm);
     bindImagePreview(productImageInput, productImagePreview);
-    bindImagePreview(heroImageInput, heroImagePreview);
 
     contentForm.addEventListener("submit", async event => {
       event.preventDefault();
       const submit = document.getElementById("saveContentButton");
       submit.disabled = true;
       setStatus(managerStatus, "ناوەڕۆکی ماڵپەڕ پاشەکەوت دەکرێت...", false);
-      let uploadedImage = null;
+      const uploadedImages = [];
       let contentSaved = false;
       try {
         const values = Object.fromEntries(
@@ -818,43 +873,59 @@
         if (!/(18|١٨|۱۸)/.test(values.legal_notice || "")) {
           throw new Error("ئاگاداریی یاسایی دەبێت تەمەنی ١٨+ لەخۆبگرێت.");
         }
-        const file = heroImageInput.files[0];
-        if (file) uploadedImage = await uploadImage(file, "site");
+        const selectedFiles = [...selectedHeroFiles];
+        selectedFiles.forEach(validateImageFile);
+        for (const file of selectedFiles) uploadedImages.push(await uploadImage(file, "site"));
+        const previousHeroUrls = Array.isArray(siteContent?.hero_image_urls) && siteContent.hero_image_urls.length
+          ? siteContent.hero_image_urls
+          : [siteContent?.hero_image_url || "image/hayati6k.webp"];
+        const previousHeroPaths = Array.isArray(siteContent?.hero_image_paths) && siteContent.hero_image_paths.length
+          ? siteContent.hero_image_paths
+          : [siteContent?.hero_image_path].filter(Boolean);
+        const heroImageUrls = uploadedImages.length ? uploadedImages.map(image => image.url) : previousHeroUrls;
+        const heroImagePaths = uploadedImages.length ? uploadedImages.map(image => image.path) : previousHeroPaths;
         const content = {
           ...values,
           id: "storefront",
-          hero_image_url: uploadedImage?.url || siteContent?.hero_image_url || "image/hayati6k.webp",
-          hero_image_path: uploadedImage?.path || siteContent?.hero_image_path || null,
+          hero_image_url: heroImageUrls[0],
+          hero_image_path: heroImagePaths[0] || null,
+          hero_image_urls: heroImageUrls,
+          hero_image_paths: heroImagePaths,
           updated_at: new Date().toISOString()
         };
         const { error } = await supabaseClient.from("site_content").upsert(content, { onConflict: "id" });
         if (error) throw error;
         contentSaved = true;
-        const previousImagePath = siteContent?.hero_image_path;
         siteContent = content;
-        if (uploadedImage) {
+        if (uploadedImages.length) {
           heroImageInput.value = "";
-          heroImagePreview.src = content.hero_image_url;
+          selectedHeroFiles = [];
+          renderHeroImagePreviews(heroImageUrls);
         }
-        let warning = "";
-        if (uploadedImage && previousImagePath) {
+        const cleanupFailures = [];
+        for (const path of previousHeroPaths.filter(path => !heroImagePaths.includes(path))) {
           try {
-            await removeStoredImage(previousImagePath);
+            await removeStoredImage(path);
           } catch (error) {
-            console.error("Site content saved, but the previous hero image could not be removed.", error);
-            warning = ` وێنەی سەرەکیی کۆن نەسڕایەوە: ${error.message}`;
+            console.error("Site content saved, but a previous hero image could not be removed.", error);
+            cleanupFailures.push(error.message);
           }
         }
-        setStatus(managerStatus, `ناوەڕۆکی ماڵپەڕ پاشەکەوت کرا.${warning}`, Boolean(warning));
+        const warning = cleanupFailures.length
+          ? ` هەندێک وێنەی کۆن نەسڕایەوە: ${cleanupFailures.join(" | ")}`
+          : "";
+        setStatus(managerStatus, `ناوەڕۆکی ماڵپەڕ پاشەکەوت کرا.${warning}`, cleanupFailures.length > 0);
       } catch (error) {
         console.error("Could not save site content.", error);
         let message = `پاشەکەوتی ناوەڕۆک سەرکەوتوو نەبوو: ${error.message}`;
-        if (uploadedImage && !contentSaved) {
-          try {
-            await removeStoredImage(uploadedImage.path);
-          } catch (cleanupError) {
-            console.error("Could not clean up an unused hero image.", cleanupError);
-            message += ` وێنەی بارکراویش نەسڕایەوە: ${cleanupError.message}`;
+        if (uploadedImages.length && !contentSaved) {
+          for (const image of uploadedImages) {
+            try {
+              await removeStoredImage(image.path);
+            } catch (cleanupError) {
+              console.error("Could not clean up an unused hero image.", cleanupError);
+              message += ` وێنەی بارکراویش نەسڕایەوە: ${cleanupError.message}`;
+            }
           }
         }
         setStatus(managerStatus, message, true);
