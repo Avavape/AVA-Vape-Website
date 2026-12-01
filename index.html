@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f3">
+  <meta name="theme-color" content="#f4f4ed">
   <meta name="description" content="Explore vape kits, e-liquids and nicotine pouches at AVA, Morningside, Edinburgh. Adults 18+ only.">
   <title>AVA</title>
   <style>
@@ -166,7 +166,10 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      opacity: 0;
+      transition: opacity .9s ease;
     }
+    .hero-image.is-visible { opacity: 1; }
 
     .section-heading {
       display: flex;
@@ -435,7 +438,7 @@
     :root {
       --ink: #172321;
       --muted: #687571;
-      --paper: #f6f7f3;
+      --paper: #f4f4ed;
       --surface: #fff;
       --surface-soft: #edf1ec;
       --line: #e2e8e2;
@@ -456,7 +459,18 @@
       --peach: #d3ef75;
       --shadow: 0 20px 55px rgba(0, 0, 0, .28);
     }
-    body { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    body {
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(ellipse at 8% 12%, rgba(211, 239, 117, .12), transparent 34%),
+        radial-gradient(ellipse at 92% 58%, rgba(49, 93, 80, .06), transparent 42%);
+    }
+    :root[data-theme="dark"] body {
+      background-image:
+        radial-gradient(ellipse at 8% 12%, rgba(169, 216, 121, .08), transparent 34%),
+        radial-gradient(ellipse at 92% 58%, rgba(74, 113, 94, .08), transparent 42%);
+    }
     .topbar { background: #172321; padding: 10px 16px; }
     header { background: color-mix(in srgb, var(--paper) 92%, transparent); }
     .brand { color: var(--ink); letter-spacing: -.08em; }
@@ -473,11 +487,20 @@
       box-shadow: 0 24px 60px rgba(23, 35, 33, .18);
     }
     .hero .eyebrow {
-      background: rgba(23, 35, 33, .62);
+      border: 1px solid rgba(211, 239, 117, .38);
+      background: rgba(23, 35, 33, .58);
       color: #d3ef75;
+      backdrop-filter: blur(8px);
     }
-    .hero h1 { max-width: 560px; font-size: clamp(44px, 6vw, 72px); }
-    .hero p { color: #c2cec7; }
+    .hero h1 {
+      max-width: 600px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 6.5vw, 76px);
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.02;
+    }
+    .hero p { max-width: 490px; color: #d0d9d3; }
     .primary-button, .view-button {
       background: #d3ef75;
       color: #172321;
@@ -519,6 +542,9 @@
       .card-art { height: 135px; }
       .card-body { padding: 11px; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-image { transition: none; animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -538,7 +564,8 @@
 
   <main class="wrap">
     <section class="hero">
-      <img class="hero-image" id="heroImage" src="image/hayati6k.webp" alt="">
+      <img class="hero-image is-visible" id="heroImage" src="image/hayati6k.webp" alt="">
+      <img class="hero-image" id="heroImageNext" alt="" aria-hidden="true">
       <div class="hero-content">
         <span class="eyebrow" id="heroEyebrow">AVA · MORNINGSIDE, EDINBURGH</span>
         <h1 id="heroTitle">Your favourites.
@@ -642,6 +669,10 @@ United Kingdom</p>
       }
     }
 
+    function getProductFlavourKey(product) {
+      return product.brand || product.id || product.name;
+    }
+
     const fallbackProducts = [
       { name: "Hayati", brand: "Hayati", category: "Vape brands", description: "Ask in store about current products and availability.", price_label: "Ask in store", image_url: "image/hayati.jpg", sort_order: 10 },
       { name: "PIXL", brand: "PIXL", category: "Vape brands", description: "Ask in store about current products and availability.", price_label: "Ask in store", image_url: "image/pixl.jpg", sort_order: 20 },
@@ -674,7 +705,8 @@ United Kingdom</p>
       contact_phone: "",
       contact_email: "",
       footer_note: "406 Morningside Road, Edinburgh EH10 5HY",
-      hero_image_url: "image/hayati6k.webp"
+      hero_image_url: "image/hayati6k.webp",
+      hero_image_urls: ["image/hayati6k.webp"]
     };
     let activeCategory = "All";
     let activeBrand = "All brands";
@@ -769,19 +801,70 @@ United Kingdom</p>
         const button = document.createElement("button");
         button.className = "view-button";
         button.type = "button";
-        if (product.brand) {
-          button.dataset.viewBrand = product.brand;
-          button.textContent = "View flavours";
-        } else {
-          button.dataset.viewProduct = product.id || product.name;
-          button.textContent = "Details";
-        }
+        button.dataset.viewFlavour = getProductFlavourKey(product);
+        button.dataset.viewProduct = product.id || product.name;
+        button.textContent = "View flavours";
         footer.append(price, button);
         body.append(heading, description, footer);
         card.append(art, body);
         grid.append(card);
       });
     }
+
+    const heroImageLayers = [
+      document.getElementById("heroImage"),
+      document.getElementById("heroImageNext")
+    ];
+    let heroImageUrls = [];
+    let heroImageIndex = 0;
+    let activeHeroImageLayer = 0;
+    let heroImageTimer = null;
+    let heroImageIsLoading = false;
+
+    function setHeroImages(images) {
+      if (heroImageTimer) clearInterval(heroImageTimer);
+      heroImageIsLoading = false;
+      heroImageUrls = (Array.isArray(images) ? images : [])
+        .filter(url => typeof url === "string" && url.trim())
+        .map(url => url.trim());
+      if (!heroImageUrls.length) heroImageUrls = ["image/hayati6k.webp"];
+      const currentHeroImageUrls = heroImageUrls;
+      heroImageIndex = 0;
+      activeHeroImageLayer = 0;
+      heroImageLayers[0].src = heroImageUrls[0];
+      heroImageLayers[0].classList.add("is-visible");
+      heroImageLayers[1].classList.remove("is-visible");
+      heroImageLayers[1].removeAttribute("src");
+      if (heroImageUrls.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      heroImageTimer = setInterval(() => {
+        if (heroImageIsLoading) return;
+        const nextIndex = (heroImageIndex + 1) % heroImageUrls.length;
+        const nextLayerIndex = 1 - activeHeroImageLayer;
+        const nextLayer = heroImageLayers[nextLayerIndex];
+        const currentLayer = heroImageLayers[activeHeroImageLayer];
+        const preload = new Image();
+        heroImageIsLoading = true;
+        preload.onload = () => {
+          if (heroImageUrls !== currentHeroImageUrls) return;
+          nextLayer.src = heroImageUrls[nextIndex];
+          nextLayer.classList.add("is-visible");
+          currentLayer.classList.remove("is-visible");
+          activeHeroImageLayer = nextLayerIndex;
+          heroImageIndex = nextIndex;
+          heroImageIsLoading = false;
+        };
+        preload.onerror = () => {
+          if (heroImageUrls === currentHeroImageUrls) {
+            console.error(`Could not load hero image: ${heroImageUrls[nextIndex]}`);
+            heroImageIsLoading = false;
+          }
+        };
+        preload.src = heroImageUrls[nextIndex];
+      }, 5000);
+    }
+
+    setHeroImages(siteContent.hero_image_urls);
 
     function applySiteContent(content) {
       const textFields = {
@@ -807,7 +890,11 @@ United Kingdom</p>
         const element = document.getElementById(id);
         if (element && typeof value === "string") element.textContent = value;
       }
-      if (content.hero_image_url) document.getElementById("heroImage").src = content.hero_image_url;
+      setHeroImages(
+        Array.isArray(content.hero_image_urls) && content.hero_image_urls.length
+          ? content.hero_image_urls
+          : [content.hero_image_url || "image/hayati6k.webp"]
+      );
       const mapQuery = String(content.map_query || "").trim();
       if (mapQuery) {
         const encodedQuery = encodeURIComponent(mapQuery);
@@ -918,28 +1005,48 @@ United Kingdom</p>
       modal.hidden = false;
     }
 
-    function openProductModal(productName) {
+    async function openProductModal(productName) {
       const product = products.find(item => item.id === productName || item.name === productName);
       if (!product) return;
+      await refreshFlavoursFromCloud();
+      const productFlavours = flavours[getProductFlavourKey(product)] || [];
       modalTitle.textContent = product.name;
       modalContent.replaceChildren();
       const description = document.createElement("p");
       description.textContent = product.description || "";
+      modalContent.append(description);
+      if (!flavourSyncError && productFlavours.length) {
+        const flavourList = document.createElement("div");
+        flavourList.className = "flavour-list";
+        flavourList.setAttribute("aria-label", `${product.name} flavours`);
+        productFlavours.forEach(flavour => {
+          const item = document.createElement("div");
+          item.className = "flavour";
+          item.textContent = flavour;
+          flavourList.append(item);
+        });
+        modalContent.append(flavourList);
+      } else if (flavourSyncError) {
+        const syncError = document.createElement("p");
+        syncError.className = "empty";
+        syncError.textContent = flavourSyncError;
+        modalContent.append(syncError);
+      } else {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No flavours are listed right now. Please ask in store.";
+        modalContent.append(empty);
+      }
       const price = document.createElement("p");
       price.className = "legal-note";
       price.style.margin = "16px 0 0";
       price.style.textAlign = "left";
       price.textContent = product.price_label || "Ask in store";
-      modalContent.append(description, price);
+      modalContent.append(price);
       modal.hidden = false;
     }
 
     grid.addEventListener("click", event => {
-      const brandButton = event.target.closest("[data-view-brand]");
-      if (brandButton) {
-        openBrandModal(brandButton.dataset.viewBrand);
-        return;
-      }
       const productButton = event.target.closest("[data-view-product]");
       if (productButton) {
         openProductModal(productButton.dataset.viewProduct);
@@ -971,7 +1078,7 @@ United Kingdom</p>
       document.documentElement.dataset.theme = dark ? "dark" : "light";
       themeToggle.textContent = dark ? "☀" : "☾";
       themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-      document.querySelector('meta[name="theme-color"]').content = dark ? "#131a18" : "#f6f7f3";
+      document.querySelector('meta[name="theme-color"]').content = dark ? "#131a18" : "#f4f4ed";
     }
     setTheme(localStorage.getItem("ava-theme") || "light");
     themeToggle.addEventListener("click", () => {
