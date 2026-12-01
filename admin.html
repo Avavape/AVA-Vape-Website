@@ -136,7 +136,22 @@
         <input id="password" name="password" type="password" autocomplete="current-password" required>
         <button class="button" id="loginButton" type="submit">چوونەژوورەوە</button>
       </form>
+      <button class="button button-secondary" id="requestPasswordReset" type="button">وشەی نهێنیم لەبیرچووە</button>
       <p class="status" id="loginStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel login-panel" id="passwordResetPanel" hidden>
+      <h1>وشەی نهێنی نوێ</h1>
+      <p class="intro">وشەی نهێنییەکی نوێ دابنێ بۆ چوونەژوورەوە.</p>
+      <form id="passwordResetForm">
+        <label for="newPassword">وشەی نهێنی نوێ</label>
+        <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="confirmPassword">دووبارە وشەی نهێنی</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="button" id="savePasswordButton" type="submit">پاشەکەوتکردنی وشەی نهێنی</button>
+      </form>
+      <button class="button button-secondary" id="backToLogin" type="button">گەڕانەوە بۆ چوونەژوورەوە</button>
+      <p class="status" id="resetStatus" role="status" aria-live="polite"></p>
     </section>
 
     <section id="managerPanel" hidden>
@@ -166,7 +181,12 @@
     const managerStatus = document.getElementById("managerStatus");
     const brandList = document.getElementById("brandList");
     const signOutButton = document.getElementById("signOut");
+    const passwordResetRequestButton = document.getElementById("requestPasswordReset");
+    const passwordResetPanel = document.getElementById("passwordResetPanel");
+    const passwordResetForm = document.getElementById("passwordResetForm");
+    const resetStatus = document.getElementById("resetStatus");
     let brandFlavours = {};
+    let passwordRecoveryMode = false;
 
     function setStatus(element, message, isError) {
       element.textContent = message;
@@ -174,11 +194,20 @@
     }
 
     function showManager(session) {
+      if (!managerPanel.hidden) return;
       loginPanel.hidden = true;
+      passwordResetPanel.hidden = true;
       managerPanel.hidden = false;
       signOutButton.hidden = false;
       document.getElementById("adminEmail").textContent = session.user.email;
       loadBrandFlavours();
+    }
+
+    function showPasswordReset() {
+      loginPanel.hidden = true;
+      managerPanel.hidden = true;
+      signOutButton.hidden = true;
+      passwordResetPanel.hidden = false;
     }
 
     async function loadBrandFlavours() {
@@ -304,6 +333,80 @@
       }
     });
 
+    passwordResetRequestButton.addEventListener("click", async () => {
+      if (!supabaseClient) {
+        setStatus(loginStatus, "ڕێکخستنی Supabase تەواو نییە.", true);
+        return;
+      }
+      const emailInput = document.getElementById("email");
+      const email = emailInput.value.trim();
+      if (!email) {
+        setStatus(loginStatus, "سەرەتا ئیمەیڵەکەت بنووسە.", true);
+        emailInput.focus();
+        return;
+      }
+
+      passwordResetRequestButton.disabled = true;
+      setStatus(loginStatus, "داواکاریی گۆڕینی وشەی نهێنی دەنێردرێت...", false);
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}${window.location.pathname}`
+        });
+        if (error) throw error;
+        setStatus(loginStatus, "ئەگەر ئەم ئیمەیڵە هەژماری چالاکی هەبێت، لینکی گۆڕینی وشەی نهێنی بۆ دەنێردرێت.", false);
+      } catch (error) {
+        console.error("Password recovery request failed.", error);
+        setStatus(loginStatus, `داواکاریی گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو: ${error.message}`, true);
+      } finally {
+        passwordResetRequestButton.disabled = false;
+      }
+    });
+
+    passwordResetForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!supabaseClient) {
+        setStatus(resetStatus, "ڕێکخستنی Supabase تەواو نییە.", true);
+        return;
+      }
+
+      const formData = new FormData(passwordResetForm);
+      const password = formData.get("newPassword");
+      if (password !== formData.get("confirmPassword")) {
+        setStatus(resetStatus, "وشە نهێنییەکان وەک یەک نین.", true);
+        return;
+      }
+
+      const submit = document.getElementById("savePasswordButton");
+      submit.disabled = true;
+      setStatus(resetStatus, "وشەی نهێنی نوێ پاشەکەوت دەکرێت...", false);
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) throw error;
+        passwordRecoveryMode = false;
+        const { data, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (data.session) {
+          showManager(data.session);
+          setStatus(managerStatus, "وشەی نهێنی نوێ پاشەکەوت کرا.", false);
+        } else {
+          passwordResetPanel.hidden = true;
+          loginPanel.hidden = false;
+          setStatus(loginStatus, "وشەی نهێنی نوێ پاشەکەوت کرا؛ ئێستا بە وشەی نوێ بچۆ ژوورەوە.", false);
+        }
+      } catch (error) {
+        console.error("Password update failed.", error);
+        setStatus(resetStatus, `گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو: ${error.message}`, true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    document.getElementById("backToLogin").addEventListener("click", () => {
+      passwordRecoveryMode = false;
+      passwordResetPanel.hidden = true;
+      loginPanel.hidden = false;
+    });
+
     brandList.addEventListener("click", async event => {
       const remove = event.target.closest("[data-remove-brand]");
       if (!remove) return;
@@ -348,10 +451,25 @@
     if (!supabaseClient) {
       document.getElementById("setupNote").hidden = false;
     } else {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          passwordRecoveryMode = true;
+          window.setTimeout(showPasswordReset, 0);
+        } else if (session && !passwordRecoveryMode) {
+          window.setTimeout(() => showManager(session), 0);
+        } else if (event === "SIGNED_OUT") {
+          managerPanel.hidden = true;
+          passwordResetPanel.hidden = true;
+          signOutButton.hidden = true;
+          loginPanel.hidden = false;
+        }
+      });
+
       supabaseClient.auth.getSession()
         .then(({ data, error }) => {
           if (error) throw error;
-          if (data.session) showManager(data.session);
+          if (passwordRecoveryMode) showPasswordReset();
+          else if (data.session) showManager(data.session);
         })
         .catch(error => {
           console.error("Could not restore the admin session.", error);
