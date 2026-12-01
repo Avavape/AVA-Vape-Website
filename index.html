@@ -564,7 +564,7 @@
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orb"></div>
-        <img class="hero-image" src="image/hayati6k.webp" alt="">
+        <img class="hero-image" src="image/hayati.jpg" alt="">
       </div>
     </section>
 
@@ -663,10 +663,10 @@
         category: "Vape brands",
         description: "Ask in store about current products and availability.",
         ...(brand === "Hayati"
-          ? { image: "image/hayati6k.webp" }
+          ? { image: "image/hayati.jpg" }
           : brand === "PIXL"
-            ? { image: "image/pixl.webp" }
-            : brand === "Higo"               ? { image: "image/higo.jpg" }               : { emoji: brand }),
+            ? { image: "image/pixl.jpg" }
+            : brand === "Higo"               ? { image: "image/higo.jpg" }               : brand === "IVG" ? { image: "image/ivg.jpg" } : { emoji: brand }),
         bg: index % 2 ? "#e8edf0" : "#eeeaf3"
       })),
       { name: "E-liquids", category: "E-liquids", description: "Explore available flavours and strengths in store.", emoji: "◌", bg: "#e8edf0" },
