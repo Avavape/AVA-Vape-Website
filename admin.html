@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f3">
-  <title>AVA | بەڕێوەبردنی تامەکان</title>
+  <title>AVA | بەڕێوەبردنی ماڵپەڕ</title>
   <style>
     :root {
       color-scheme: light;
@@ -146,8 +146,8 @@
 
   <main class="wrap">
     <section class="panel login-panel" id="loginPanel">
-      <h1>بەڕێوەبردنی تامەکان</h1>
-      <p class="intro">بۆ زیادکردن یان سڕینەوەی تامەکان، بچۆ ژوورەوە.</p>
+      <h1>بەڕێوەبردنی ماڵپەڕ</h1>
+      <p class="intro">بۆ بەڕێوەبردنی بەرهەم، وێنە، تام و ناوەڕۆکی ماڵپەڕ، بچۆ ژوورەوە.</p>
       <div class="setup-note" id="setupNote" hidden>
         پێش چوونەژوورەوە، پڕۆژەی Supabase دروست بکە، فایلەکانی <strong>supabase-config.js</strong> و <strong>supabase-setup.sql</strong> ڕێکبخە، پاشان هەژماری بەڕێوەبەر زیاد بکە. تەنها کلیلە گشتییەکە بەکاربهێنە؛ کلیلەی <strong>service_role</strong> لەم ماڵپەڕەدا دانەمەزرێنە.
       </div>
@@ -805,6 +805,9 @@
             .filter(([key, value]) => key !== "hero_image" && typeof value === "string")
             .map(([key, value]) => [key, value.trim()])
         );
+        if (!/(18|١٨|۱۸)/.test(values.legal_notice || "")) {
+          throw new Error("ئاگاداریی یاسایی دەبێت تەمەنی ١٨+ لەخۆبگرێت.");
+        }
         const file = heroImageInput.files[0];
         if (file) uploadedImage = await uploadImage(file, "site");
         const content = {
@@ -819,6 +822,10 @@
         contentSaved = true;
         const previousImagePath = siteContent?.hero_image_path;
         siteContent = content;
+        if (uploadedImage) {
+          heroImageInput.value = "";
+          heroImagePreview.src = content.hero_image_url;
+        }
         let warning = "";
         if (uploadedImage && previousImagePath) {
           try {
